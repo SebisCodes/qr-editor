@@ -3,10 +3,10 @@
    column on the desktop, closed at the start), and on a narrow screen the tabs
    that show one pane at a time. */
 
-import { state, ui, getNumberInRange, getElement, getElements } from './state.js?v=2';
-import { resizePreview } from './preview.js?v=3';
-import { renderCode, syncScroll } from './codeview.js?v=7';
-import { saveEditorState } from './documents.js?v=7';
+import { state, ui, getNumberInRange, getElement, getElements } from './state.js?v=3';
+import { resizePreview } from './preview.js?v=4';
+import { renderCode, syncScroll } from './codeview.js?v=8';
+import { saveEditorState } from './documents.js?v=8';
 
 /** The smallest and largest share of the code pane. */
 const MIN_SPLIT = 0.12;

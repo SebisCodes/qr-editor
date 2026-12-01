@@ -25,6 +25,7 @@
  * A problem the editor found, as the tools list it.
  * @typedef {Object} EditorProblem
  * @property {number} line - the 1-based line of the document.
+ * @property {number} [column] - the 1-based column where the problem's range starts, when known.
  * @property {string} kind - the kind of problem.
  * @property {string} msg - the message.
  */
@@ -212,7 +213,16 @@ function getDocumentText(editor) {
  */
 function getProblemsText(editor) {
     const problems = editor.getProblems();
-    return problems.length ? problems.map(problem => `line ${problem.line} (${problem.kind}): ${problem.msg}`).join('\n') : 'No problems.';
+    return problems.length ? problems.map(problem => `${formatProblemLine(problem)} (${problem.kind}): ${problem.msg}`).join('\n') : 'No problems.';
+}
+
+/**
+ * Returns the place of a problem as the agent and the AI prompt read it.
+ * @param {EditorProblem} problem - the problem with its 1-based line and column.
+ * @returns {string} "line L" or "line L, column C".
+ */
+export function formatProblemLine(problem) {
+    return `line ${problem.line}${problem.column ? `, column ${problem.column}` : ''}`;
 }
 
 /**

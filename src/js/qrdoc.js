@@ -8,66 +8,30 @@
  *      (for the problems and the highlighting);
  *   2. take the content after it, without the document's final line break;
  *   3. read the design from the key lines, with a problem for every line that
- *      has no effect.
+ *      has no effect (marking its key or its value);
+ *   4. without a header: a note when the text starts with a valid design line
+ *      but its header cannot be read (a line that is not "key: value" above
+ *      "---", or no "---" below the design lines).
  *
  * setKey(), setKeys(), setContent() and resetDesign() change a document with
  * small edits that keep the rest as it is.
  */
 
-/** The built-in symbols a logo can be. */
-export const ICONS = ['wifi', 'web', 'mail', 'phone', 'chat', 'pin', 'calendar', 'user', 'pay', 'star', 'heart'];
+import { ICONS, KEYS, DEFAULTS, isValidValue, getNormalValue, findNearKey } from './design-keys.js?v=1';
 
-const COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-const PICTURE_PATTERN = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/;
+export { ICONS, KEYS, DEFAULTS };
+
+/** @typedef {import('./design-keys.js').Design} Design */
+/** @typedef {import('./design-keys.js').KeyRule} KeyRule */
+
 const KEY_LINE_PATTERN = /^([A-Za-z][A-Za-z0-9-]*)[ \t]*:[ \t]?(.*)$/;
 const COMMENT_LINE_PATTERN = /^\s*#/;
-const LEADING_BLANKS_PATTERN = /^[ \t]*/;
+const LEADING_BLANKS_PATTERN = /^\s*/;          // the white space trim() removes in front of a value
 const SEPARATOR = '---';
 const FINAL_LINE_BREAK = /\r?\n$/;
 const VALUE_PREVIEW_LENGTH = 40;        // a value longer than this is shortened in a problem text
-
-/**
- * How a design key is checked: either a list of allowed values or a test.
- * @typedef {Object} KeyRule
- * @property {string} def - the default value.
- * @property {Array<string>} [values] - the allowed values (compared in lower case, or upper case with `upper`).
- * @property {boolean} [upper] - the values are upper case.
- * @property {function(string): boolean} [test] - tells whether a value is valid, when there is no list.
- * @property {string} [hint] - what a valid value looks like, for the problem text.
- */
-
-/** Every design key with its default and how a value is checked (KeyRule). */
-export const KEYS = {
-    ecc: { def: 'M', values: ['L', 'M', 'Q', 'H'], upper: true },
-    boost: { def: 'yes', values: ['yes', 'no'] },
-    version: { def: 'auto', test: v => v === 'auto' || (/^\d+$/.test(v) && +v >= 1 && +v <= 40), hint: 'auto or 1 to 40' },
-    mask: { def: 'auto', test: v => v === 'auto' || /^[0-7]$/.test(v), hint: 'auto or 0 to 7' },
-    margin: { def: '4', test: v => /^\d+$/.test(v) && +v <= 20, hint: '0 to 20 modules' },
-    color: { def: '#000000', test: v => COLOR_PATTERN.test(v), hint: 'a color like #1d2b53' },
-    color2: { def: '', test: v => v === '' || COLOR_PATTERN.test(v), hint: 'a color like #1d2b53' },
-    gradient: { def: 'none', values: ['none', 'linear', 'radial'] },
-    angle: { def: '45', test: v => /^\d+$/.test(v) && +v <= 360, hint: '0 to 360 degrees' },
-    background: { def: '#ffffff', test: v => v === 'transparent' || COLOR_PATTERN.test(v), hint: 'a color like #ffffff, or transparent' },
-    modules: { def: 'square', values: ['square', 'rounded', 'dots', 'soft', 'diamond', 'bars-v', 'bars-h'] },
-    'eye-frame': { def: 'square', values: ['square', 'rounded', 'circle', 'leaf'] },
-    'eye-ball': { def: 'square', values: ['square', 'rounded', 'circle', 'diamond', 'leaf'] },
-    'eye-color': { def: '', test: v => v === '' || COLOR_PATTERN.test(v), hint: 'a color like #1d2b53' },
-    logo: { def: 'none', test: v => v === 'none' || ICONS.includes(v) || PICTURE_PATTERN.test(v), hint: `none, ${ICONS.join(', ')} or a picture as data:image/png;base64,…` },
-    'logo-size': { def: '20', test: v => /^\d+$/.test(v) && +v >= 5 && +v <= 30, hint: '5 to 30 percent' },
-    'logo-clear': { def: 'yes', values: ['yes', 'no'] },
-    caption: { def: '', test: () => true },
-    'caption-position': { def: 'below', values: ['below', 'above'] },
-    frame: { def: 'none', values: ['none', 'line', 'filled'] },
-    'frame-color': { def: '', test: v => v === '' || COLOR_PATTERN.test(v), hint: 'a color like #1d2b53' },
-};
-
-/** The default value of every design key. */
-export const DEFAULTS = Object.fromEntries(Object.entries(KEYS).map(([key, rule]) => [key, rule.def]));
-
-/**
- * The design of a code: every key of KEYS with its value.
- * @typedef {Object<string, string>} Design
- */
+const KEY_WITHOUT_COLON_PATTERN = /^([A-Za-z][A-Za-z0-9-]*)(?:[ \t]*=[ \t]*|[ \t]+)(\S.*)$/;   // "ecc H" or "ecc = H"
+const FREE_TEXT_KEY = 'caption';        // the design key that takes any text
 
 /**
  * One header line of a document; lines are counted from 0.
@@ -87,6 +51,8 @@ export const DEFAULTS = Object.fromEntries(Object.entries(KEYS).map(([key, rule]
  * @property {number} line - the line number, from 0.
  * @property {string} kind - "warn".
  * @property {string} msg - what is wrong.
+ * @property {number} [column] - the 0-based column where its range starts (the key or the value).
+ * @property {number} [endColumn] - the 0-based column after its range.
  */
 
 /**
@@ -114,7 +80,7 @@ export function parseDoc(text) {
     const header = sepLine >= 0;
     const content = (header ? source.slice(contentStart) : source).replace(FINAL_LINE_BREAK, '');
     const contentLine = header ? sepLine + 1 : 0;
-    const { design, set, problems } = header ? readDesign(lines) : { design: { ...DEFAULTS }, set: {}, problems: [] };
+    const { design, set, problems } = header ? readDesign(lines) : { design: { ...DEFAULTS }, set: {}, problems: getHeaderShapeProblems(source) };
     return { header, lines: header ? lines : [], sepLine, contentStart: header ? contentStart : 0, content, contentLine, design, set, problems };
 }
 
@@ -171,13 +137,97 @@ function readDesign(lines) {
     for (const line of lines) {
         if (line.kind !== 'key') continue;
         const rule = Object.hasOwn(KEYS, line.key) ? KEYS[line.key] : null;     // "constructor" is an unknown key, not Object's
-        if (!rule) { problems.push({ line: line.n, kind: 'warn', msg: `Unknown key "${line.key}" - it is kept, but has no effect` }); continue; }
-        if (set[line.key] != null) problems.push({ line: line.n, kind: 'warn', msg: `"${line.key}" is set twice - the last line counts` });
-        if (!isValidValue(line.key, line.value)) { problems.push({ line: line.n, kind: 'warn', msg: getInvalidValueText(line, rule) }); continue; }
+        if (!rule) { problems.push({ line: line.n, kind: 'warn', msg: getUnknownKeyText(line.key), ...getKeyRange(line) }); continue; }
+        if (set[line.key] != null) problems.push({ line: line.n, kind: 'warn', msg: `"${line.key}" is set twice - the last line counts`, ...getKeyRange(line) });
+        if (!isValidValue(line.key, line.value)) { problems.push({ line: line.n, kind: 'warn', msg: getInvalidValueText(line, rule), ...getValueRange(line) }); continue; }
         design[line.key] = getNormalValue(line.key, line.value);
         set[line.key] = line.n;
     }
     return { design, set, problems };
+}
+
+/**
+ * Returns the range of the key of a key line; the key stands at the start of its line.
+ * @param {DocLine} line - the key line.
+ * @returns {{column: number, endColumn: number}} the 0-based columns of the key.
+ */
+function getKeyRange(line) {
+    return { column: 0, endColumn: line.key.length };
+}
+
+/**
+ * Returns the range of the value of a key line, without the blanks around it.
+ * @param {DocLine} line - the key line.
+ * @returns {{column: number, endColumn: number}} the 0-based columns of the value (equal for an empty value).
+ */
+export function getValueRange(line) {
+    const column = line.valueStart - line.start;
+    return { column, endColumn: column + line.value.length };
+}
+
+/**
+ * Returns the problem text of an unknown key, naming the design key it is close to.
+ * @param {string} key - the unknown key in lower case.
+ * @returns {string} the problem text.
+ */
+function getUnknownKeyText(key) {
+    const suggestion = findNearKey(key);
+    return suggestion ? `Unknown key "${key}" - it has no effect; did you mean "${suggestion}"?` : `Unknown key "${key}" - it is kept, but has no effect`;
+}
+
+/**
+ * Returns the notes of a text without a header that starts with a valid design line: the line that
+ * keeps the header from being read (above a later line "---"), or the missing "---" below the design.
+ * @param {string} source - the document.
+ * @returns {Array<DocProblem>} one note, or none when the text reads as plain content.
+ */
+function getHeaderShapeProblems(source) {
+    const rows = source.split('\n').map(row => row.replace(/\r$/, ''));
+    let stop = 0;
+    while (stop < rows.length && isHeaderRow(rows[stop])) stop++;
+    const separator = rows.findIndex(row => row.trim() === SEPARATOR);
+    const designRow = rows.slice(0, stop).findIndex(isValidDesignRow);
+    if (separator > stop && (designRow >= 0 || isDesignRowWithoutColon(rows[stop]))) {
+        return [{ line: stop, kind: 'warn', msg: 'This line is not "key: value", so the design lines above "---" are read as content - write it as key: value, or put # in front for a comment', column: 0, endColumn: rows[stop].trimEnd().length }];
+    }
+    if (separator < 0 && designRow >= 0) {
+        const key = KEY_LINE_PATTERN.exec(rows[designRow])[1];
+        return [{ line: designRow, kind: 'warn', msg: `"${key}" looks like a design line, but no line "---" follows - the whole text is the content; add a line "---" below the design lines`, column: 0, endColumn: key.length }];
+    }
+    return [];
+}
+
+/**
+ * Tells whether a line of text can stand in a header: a key line, a comment or a blank line.
+ * @param {string} row - the line without its line break.
+ * @returns {boolean} true for a line a header may hold.
+ */
+function isHeaderRow(row) {
+    return !row.trim() || COMMENT_LINE_PATTERN.test(row) || KEY_LINE_PATTERN.test(row);
+}
+
+/**
+ * Tells whether a line is a design line as the editor writes it: a known key in lower case with a
+ * valid value; a caption takes any text, so a line "caption: …" counts as text here.
+ * @param {string} row - the line without its line break.
+ * @returns {boolean} true for a line such as "ecc: H".
+ */
+function isValidDesignRow(row) {
+    const match = KEY_LINE_PATTERN.exec(row);
+    const key = match && match[1];
+    return Boolean(key) && key !== FREE_TEXT_KEY && Object.hasOwn(KEYS, key) && isValidValue(key, match[2].trim());
+}
+
+/**
+ * Tells whether a line is a design line written without its colon, such as "ecc H" or "ecc = H":
+ * a design key followed by a valid value of it.
+ * @param {string|undefined} row - the line, undefined past the end.
+ * @returns {boolean} true for a design key and a valid value with a space or "=" between them.
+ */
+function isDesignRowWithoutColon(row) {
+    const match = KEY_WITHOUT_COLON_PATTERN.exec(row || '');
+    const key = match && match[1].toLowerCase();
+    return Boolean(key) && key !== FREE_TEXT_KEY && Object.hasOwn(KEYS, key) && isValidValue(key, match[2].trim());
 }
 
 /**
@@ -189,38 +239,6 @@ function readDesign(lines) {
 function getInvalidValueText(line, rule) {
     const shown = line.value.length > VALUE_PREVIEW_LENGTH ? line.value.slice(0, VALUE_PREVIEW_LENGTH) + '…' : line.value;
     return `"${line.key}: ${shown}" is not valid (${rule.hint || rule.values.join(', ')}) - the default is used`;
-}
-
-/**
- * Tells whether a value is valid for a key.
- * @param {string} key - a key of KEYS.
- * @param {string} value - the value as written.
- * @returns {boolean} true when the value is allowed.
- */
-function isValidValue(key, value) {
-    const rule = KEYS[key];
-    return rule.values ? rule.values.includes(rule.upper ? value.toUpperCase() : value.toLowerCase()) : rule.test(value);
-}
-
-/**
- * Returns a valid value in its normal form: list values in their case, colors as #rrggbb in lower case.
- * @param {string} key - a key of KEYS.
- * @param {string} value - a valid value as written.
- * @returns {string} the normal form.
- */
-function getNormalValue(key, value) {
-    const rule = KEYS[key];
-    if (rule.values) return rule.upper ? value.toUpperCase() : value.toLowerCase();
-    return COLOR_PATTERN.test(value) ? expandColor(value) : value;
-}
-
-/**
- * Writes a color #rgb as #rrggbb, in lower case.
- * @param {string} color - a color #rgb or #rrggbb.
- * @returns {string} the color as #rrggbb.
- */
-function expandColor(color) {
-    return (color.length === 4 ? '#' + [...color.slice(1)].map(digit => digit + digit).join('') : color).toLowerCase();
 }
 
 /**

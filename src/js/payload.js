@@ -15,8 +15,8 @@
  * (the problems of a content), payload-bank.js (IBAN and references).
  */
 
-import { buildContact, parseContact } from './payload-contact.js?v=2';
-import { buildEvent, parseEvent } from './payload-event.js?v=2';
+import { buildContact, parseContact } from './payload-contact.js?v=3';
+import { buildEvent, parseEvent } from './payload-event.js?v=3';
 import { buildEpc, buildSwiss, parseEpc, parseSwiss } from './payload-payment.js?v=2';
 import {
     buildEmail, buildLink, buildLocation, buildPhone, buildSms, buildText, buildWifi,

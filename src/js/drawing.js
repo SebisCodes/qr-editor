@@ -4,8 +4,8 @@
    thumbnails of "My documents", the batch and the exports. Caption widths
    are measured with the canvas text metrics. */
 
-import { parseDoc } from './qrdoc.js?v=4';
-import { getContentType } from './payload.js?v=5';
+import { parseDoc } from './qrdoc.js?v=5';
+import { getContentType } from './payload.js?v=6';
 import { createQrCode, createLayout, getEffectiveDesign, FONT } from './render.js?v=4';
 
 /** The font size the widths are measured at; they are scaled from it. */

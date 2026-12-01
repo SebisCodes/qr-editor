@@ -1,7 +1,9 @@
 /**
  * The problems of the payment codes: the EPC069-12 SEPA credit transfer and the
  * Swiss Payments Code of the Swiss QR bill (SIX Implementation Guidelines 2.3
- * and 2.4). Each problem names the line of the element it is about.
+ * and 2.4). Each problem names the line of the element it is about; a text
+ * beyond a line's limit marks the characters beyond it, a character outside
+ * the Latin set of the Swiss QR bill marks that character.
  *
  * addSwissProblems() checks in the order of the code: header and creditor
  * account, creditor, amount, debtor, reference, then message, trailer, lengths
@@ -13,6 +15,7 @@ import {
 } from './payload-bank.js?v=2';
 import { EPC_LINE, SWISS_LINE } from './payload-payment.js?v=2';
 import { getUtf8Length, splitLines } from './payload-text.js?v=2';
+import { findMatchRange, getLineRange } from './payload-place.js?v=1';
 
 const EPC_VERSIONS = ['002', '001'];
 const EPC_VERSION_WITH_BIC = '001';
@@ -34,6 +37,8 @@ const SWISS_TRAILER = 'EPD';
 /** The most characters of the creditor and debtor lines, by line. */
 const SWISS_LINE_LIMITS = { 5: 70, 6: 70, 7: 16, 8: 16, 9: 35, 21: 70, 22: 70, 23: 16, 24: 16, 25: 35 };
 const SWISS_LATIN = /^[\u0020-\u007e\u00a0-\u017f\u0218-\u021b\u20ac]*$/;
+/** The first character outside the Latin set of the Swiss QR bill (line breaks belong to the format). */
+const SWISS_NON_LATIN = /[^\u0020-\u007e\u00a0-\u017f\u0218-\u021b\u20ac\r\n]/ud;
 const SWISS_MAX_CHARACTERS = 997;
 
 /**
@@ -52,14 +57,14 @@ export function addEpcProblems(fields, content, problems) {
     if (version === EPC_VERSION_WITH_BIC && !fields.bic) problems.addError('Version 001 needs a BIC', EPC_LINE.bic);
     if (fields.bic && !BIC_PATTERN.test(fields.bic)) problems.addError('The BIC has 8 or 11 letters and digits', EPC_LINE.bic);
     if (!fields.name) problems.addError('The recipient is missing', EPC_LINE.name);
-    else if (fields.name.length > NAME_MAX) problems.addError('The recipient has more than 70 characters', EPC_LINE.name);
+    else if (fields.name.length > NAME_MAX) problems.addRangeError('The recipient has more than 70 characters', getExcessRange(content, EPC_LINE.name, NAME_MAX));
     const ibanProblem = getIbanProblem(fields.iban);
     if (ibanProblem) problems.addError(ibanProblem, EPC_LINE.iban);
     if (fields.amount && !isValidAmount(fields.amount)) problems.addError('The amount is between 0.01 and 999999999.99 EUR, with a point and at most two decimals', EPC_LINE.amount);
     if (fields.purpose && !PURPOSE_PATTERN.test(fields.purpose)) problems.addError('The purpose code has 4 letters (for example CHAR, GDDS)', EPC_LINE.purpose);
     if (fields.reference && fields.text) problems.addError('Either a reference or a message, not both', EPC_LINE.text);
     if (fields.reference && getCreditorReferenceProblem(fields.reference)) problems.addWarning(getCreditorReferenceProblem(fields.reference), EPC_LINE.reference);
-    if (fields.text && fields.text.length > MESSAGE_MAX) problems.addError('The message has more than 140 characters', EPC_LINE.text);
+    if (fields.text && fields.text.length > MESSAGE_MAX) problems.addRangeError('The message has more than 140 characters', getExcessRange(content, EPC_LINE.text, MESSAGE_MAX));
     if (getUtf8Length(content) > EPC_MAX_BYTES) problems.addError(`The SEPA code has ${getUtf8Length(content)} bytes, at most 331 are allowed`);
 }
 
@@ -174,8 +179,20 @@ function addSwissTextProblems(fields, content, lines, problems) {
     if ((fields.message || '').length + (fields.billing || '').length > MESSAGE_MAX) problems.addError('Message and billing information together have at most 140 characters', SWISS_LINE.message);
     if (lines[SWISS_LINE.trailer] !== SWISS_TRAILER) problems.addError('Line 31 must be EPD (end of the payment data)', SWISS_LINE.trailer);
     for (const [line, max] of Object.entries(SWISS_LINE_LIMITS)) {
-        if ((lines[line] || '').length > max) problems.addError(`Line ${+line + 1} has more than ${max} characters`, +line);
+        if ((lines[line] || '').length > max) problems.addRangeError(`Line ${+line + 1} has more than ${max} characters`, getExcessRange(content, +line, max));
     }
-    if (!SWISS_LATIN.test(content.replace(/\r?\n/g, ''))) problems.addError('The Swiss QR bill allows only Latin characters (no emoji, no other scripts)');
+    if (!SWISS_LATIN.test(content.replace(/\r?\n/g, ''))) problems.addRangeError('The Swiss QR bill allows only Latin characters (no emoji, no other scripts)', findMatchRange(content, SWISS_NON_LATIN));
     if (content.length > SWISS_MAX_CHARACTERS) problems.addError(`The Swiss QR bill has ${content.length} characters, at most 997 are allowed`);
+}
+
+/**
+ * Returns the range of the characters of a line beyond its limit.
+ * @param {string} content - the content.
+ * @param {number} line - the 0-based line of the content.
+ * @param {number} max - the most characters the line may have.
+ * @returns {?import('./payload-place.js').ContentRange} the characters after the first max ones, null past the last line.
+ */
+function getExcessRange(content, line, max) {
+    const range = getLineRange(content, line);
+    return range ? { pos: range.pos + max, end: range.end } : null;
 }

@@ -7,17 +7,17 @@
      2. the open document goes to its file, unless another tab changed that file since this
         tab read or stored it: then this tab's version becomes a document of its own. */
 
-import { state, ui, areas, DEFAULT_NAME, getElement } from './state.js?v=2';
-import { saveSettings } from './settings.js?v=2';
+import { state, ui, areas, DEFAULT_NAME, getElement } from './state.js?v=3';
+import { saveSettings } from './settings.js?v=3';
 import { translate } from './translate.js?v=2';
-import { showToast } from './toast.js?v=2';
+import { showToast } from './toast.js?v=3';
 import { store, createFiles } from './files.js?v=7';
 import { START, TEMPLATES } from './samples.js?v=3';
 import { renderSvg } from './draw.js?v=3';
-import { drawDocument } from './drawing.js?v=3';
-import { renderPreview } from './preview.js?v=3';
-import { setCode, addHistoryStep, updateHistoryUi } from './history.js?v=7';
-import { openFileChoice } from './pictures.js?v=7';
+import { drawDocument } from './drawing.js?v=4';
+import { renderPreview } from './preview.js?v=4';
+import { setCode, addHistoryStep, updateHistoryUi } from './history.js?v=8';
+import { openFileChoice } from './pictures.js?v=8';
 
 /** The pause after typing before the document is stored, in milliseconds. */
 const SAVE_DELAY_MS = 400;

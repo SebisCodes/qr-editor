@@ -2,7 +2,7 @@
    last, the split of the work area, the print sizes of the Check tab and the side
    panel tab open last. */
 
-import { state, areas, SETTINGS_KEY } from './state.js?v=2';
+import { state, areas, SETTINGS_KEY } from './state.js?v=3';
 
 /** German names of the side panel tabs that settings stored in this browser can hold, with their English names. */
 const GERMAN_TABS = { inhalt: 'content', pruefen: 'check' };

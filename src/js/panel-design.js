@@ -3,7 +3,7 @@
    its design line through the panel's functions; the tab is drawn again from the
    document after each change, keeping the focus on the control in use. */
 
-import { KEYS, ICONS } from './qrdoc.js?v=4';
+import { KEYS, ICONS } from './qrdoc.js?v=5';
 import { RECOVERY, MAX_VERSION } from './render.js?v=4';
 import { escapeAttribute, renderSymbolPicture, MODULE_PICTURES, FRAME_PICTURES, BALL_PICTURES, PICKER_LABELS, CHOICE_NAMES } from './panel-html.js?v=2';
 

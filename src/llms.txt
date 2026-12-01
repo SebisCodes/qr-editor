@@ -30,7 +30,7 @@ The type is read from the content: `https://…` link; `WIFI:T:WPA;S:<ssid>;P:<p
 - Code (the QR document), the drawn code and a side panel (on the desktop a column right of the stage, closed at the start, opened with the button at the top right): Content (the type and its form, writing the content in its canonical form), Design (colors, shapes, logo, caption, frame, error correction), Check.
 - Scan check: after each change the code displayed in the editor is read back with jsQR in the browser, normal, small (3 pixels per module) and blurred with less contrast; the result is shown at the code and as a problem. Batch exports are not scanned automatically.
 - Payment forms check IBANs, payment references and supported field limits.
-- Problems with their line: content too long, contrast below 3:1 (error) or 4.5:1 (warning), light on dark, transparent background, quiet zone below 4 modules, a logo hiding more than the error correction repairs, unknown keys, invalid values, and the checks of each type (IBAN check digits, QR-IBAN only with a QR reference, QR reference check digit, RF creditor reference, EPC length, WiFi password, link shorteners and redirect services).
+- Problems with their line and column, the exact place marked in the code: content too long, contrast below 3:1 (error) or 4.5:1 (warning), light on dark, transparent background, quiet zone below 4 modules, a logo hiding more than the error correction repairs, unknown keys (with the key that may be meant), invalid values, a header that cannot be read (a design line without key: value above ---, design lines without ---), and the checks of each type (a link with a space, dates of an event, IBAN check digits, QR-IBAN only with a QR reference, QR reference check digit, RF creditor reference, EPC length, WiFi password, link shorteners and redirect services).
 - Print size: from the scanning distance the smallest size (distance / 10), and the size of one module for a printed width.
 - Export: SVG, PNG (64-8192 pixels, dpi written into the file), JPEG, WebP, PDF and EPS (vectors, width in mm, gradients as shadings), the content as text, the .qr document, all in one ZIP; copy as picture.
 - Print exports: SVG, PDF and EPS provide scalable QR shapes. Uploaded picture logos and some PDF/EPS captions are raster images. For PNG, choose pixel width and DPI to match the print size.
@@ -145,7 +145,7 @@ The full editor (not the reduced embedded view) with a Save button, in a top-lev
 
 ## Tools for browser agents (WebMCP)
 
-In browsers with WebMCP (`document.modelContext`), the editor page registers tools that run in the page itself: `get_document`, `get_problems`, `set_content` (content), `set_design` (key, value; "" removes the key), `set_document` (qr), `scan_check`, `undo`, and `list_files`, `open_file`, `new_file` for the user's other documents. Every change is an undo step for the user.
+In browsers with WebMCP (`document.modelContext`), the editor page registers tools that run in the page itself: `get_document`, `get_problems` (with line and column), `set_content` (content), `set_design` (key, value; "" removes the key), `set_document` (qr), `scan_check`, `undo`, and `list_files`, `open_file`, `new_file` for the user's other documents. Every change is an undo step for the user.
 
 ## Pages
 

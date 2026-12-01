@@ -1,6 +1,6 @@
 /* Short messages at the bottom of the screen (the toast). */
 
-import { ui } from './state.js?v=2';
+import { ui } from './state.js?v=3';
 
 /** How long a message stays on screen, in milliseconds. */
 const TOAST_MS = 2800;

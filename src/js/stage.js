@@ -3,14 +3,14 @@
    field writes the caption line, Escape cancels), and the scan badge opens the
    Check tab. Nothing is edited in the viewer. */
 
-import { state, ui, areas, NARROW_SCREEN, getElements } from './state.js?v=2';
+import { state, ui, areas, NARROW_SCREEN, getElements } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
 import { VIEWER } from './sync.js?v=26';
-import { setKey } from './qrdoc.js?v=4';
-import { getTextWidth } from './drawing.js?v=3';
-import { editCode } from './history.js?v=7';
-import { showInCode } from './codeview.js?v=7';
-import { showPane } from './panes.js?v=7';
+import { setKey } from './qrdoc.js?v=5';
+import { getTextWidth } from './drawing.js?v=4';
+import { editCode } from './history.js?v=8';
+import { showInCode } from './codeview.js?v=8';
+import { showPane } from './panes.js?v=8';
 
 /** The font size of the caption field when the caption's own size is unknown, in pixels. */
 const DEFAULT_FONT_SIZE = 16;

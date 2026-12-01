@@ -5,12 +5,12 @@
    undo step after a short pause; a continuous change from the panel (dragging a
    color, typing in a form) becomes one step when the user pauses. */
 
-import { state, ui, areas, getElement } from './state.js?v=2';
+import { state, ui, areas, getElement } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
-import { showToast } from './toast.js?v=2';
-import { updateDocument } from './analysis.js?v=7';
-import { renderCode, syncScroll } from './codeview.js?v=7';
-import { saveEditorState, startSaveTimer } from './documents.js?v=7';
+import { showToast } from './toast.js?v=3';
+import { updateDocument } from './analysis.js?v=8';
+import { renderCode, syncScroll } from './codeview.js?v=8';
+import { saveEditorState, startSaveTimer } from './documents.js?v=8';
 
 /** At most this many undo steps are kept. */
 const MAX_HISTORY_STEPS = 300;

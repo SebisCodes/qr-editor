@@ -19,10 +19,13 @@ documents stay there unless you send them somewhere yourself.
   own picture as logo, a caption above or below and a frame.
 - A scan check after every change: the code is read back in the browser at normal size,
   small and blurred with less contrast; the badge above the code says whether it scans.
-- Problems with their line: content too long, low contrast, light on dark, a quiet zone
-  below 4 modules, a logo hiding more than the error correction repairs, unknown design
-  keys, invalid values, and the checks of each content type (IBAN check digits, payment
-  references, the WiFi password, link shorteners).
+- Problems with their line and column: content too long, low contrast, light on dark, a quiet
+  zone below 4 modules, a logo hiding more than the error correction repairs, unknown design
+  keys (with the key you may mean), invalid values, a header that cannot be read (a design
+  line without `key: value` above `---`, design lines without `---`), and the checks of each
+  content type (IBAN check digits, payment references, the WiFi password, dates of an event,
+  link shorteners, a link with a space). A wavy line marks the exact place (the key, the
+  value, the field of the content); a click on a problem selects it in the code.
 - Print size: from the scanning distance the smallest size, and the size of one module for a
   printed width.
 - Reading codes from a picture (opened, dropped or pasted) or the camera.

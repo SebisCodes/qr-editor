@@ -8,7 +8,8 @@ import { escapeIcs, escapeMecard, getKeyAndValue, parseIcsText, removeEscapes, s
 
 const MECARD_PREFIX = /^MECARD:/i;
 const FOLDED_LINE = /\r?\n[ \t]/g;                              // a line that goes on in the next one (RFC 2425 folding)
-const ITEM_GROUP = /^ITEM\d+\./;
+/** The group in front of a vCard property name (item1.EMAIL). */
+export const ITEM_GROUP = /^ITEM\d+\./;
 const MECARD_FULL_ADDRESS = 7;                                  // the parts of a MeCard address in vCard order
 
 /**

@@ -7,8 +7,10 @@
 
 import { escapeIcs, parseIcsText, splitLines } from './payload-text.js?v=2';
 
-const FOLDED_LINE = /\r?\n[ \t]/g;                              // a line that goes on in the next one (RFC 5545 folding)
-const ICS_DATE_TIME = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/;
+/** A line that goes on in the next one (RFC 5545 folding). */
+export const FOLDED_LINE = /\r?\n[ \t]/g;
+/** An iCalendar date or date-time: YYYYMMDD, YYYYMMDDTHHMM(SS) or YYYYMMDDTHHMMSSZ. */
+export const ICS_DATE_TIME = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/;
 const ALL_DAY_VALUE = /VALUE=DATE(?!-)/;
 const ICS_DATE = /^\d{8}$/;
 const MIDDAY = 'T12:00:00';                                     // a date at noon keeps its day when the time zone shifts it

@@ -1,13 +1,14 @@
 /* The code view: the text area with the highlighting and the problem marks
-   laid under it, the line numbers, the band of the cursor's line, wrapping
+   (line backgrounds and wavy lines under the exact ranges) laid under it, the line numbers, the band of the cursor's line, wrapping
    of long lines (shared wrap.js), and moving the cursor to a place in the code. */
 
-import { state, ui, NARROW_SCREEN, escapeHtml } from './state.js?v=2';
+import { state, ui, NARROW_SCREEN, escapeHtml } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
 import { createWrap } from './wrap.js?v=5';
-import { highlight } from './highlight.js?v=2';
-import { updateHistoryUi } from './history.js?v=7';
-import { showPane } from './panes.js?v=7';
+import { highlight } from './highlight.js?v=3';
+import { updateHistoryUi } from './history.js?v=8';
+import { showPane } from './panes.js?v=8';
+import { buildMarksHtml, getProblemRangesByLine, getProblemRange } from './problem-marks.js?v=1';
 
 /** The height of one line of code, in pixels. */
 const LINE_HEIGHT = 20;
@@ -139,16 +140,15 @@ function getCodeStatus(code) {
 }
 
 /**
- * Marks the lines with errors and warnings in the layer under the text.
+ * Marks the lines with errors and warnings in the layer under the text and draws a wavy line
+ * under each one's exact range.
  * @returns {void}
  */
 export function renderMarks() {
-    const lines = state.code.split('\n');
-    const markByLine = new Map();
-    for (const problem of state.problems) {
-        if (problem.kind !== 'info' && (!markByLine.has(problem.line) || problem.kind === 'error')) markByLine.set(problem.line, problem.kind === 'error' ? 'err' : 'warn');
-    }
-    ui.markLayer.innerHTML = lines.map((line, i) => (markByLine.has(i) ? `<mark class="${markByLine.get(i)}">${escapeHtml(line || ' ')}</mark>` : escapeHtml(line))).join('\n') + '\n';
+    const code = state.code;
+    const shown = state.problems.filter(problem => problem.kind !== 'info');
+    const ranges = getProblemRangesByLine(code, shown);
+    ui.markLayer.innerHTML = buildMarksHtml(code, shown.map((problem, index) => ({ start: ranges[index].start, end: ranges[index].end, kind: problem.kind })));
 }
 
 /**
@@ -238,4 +238,18 @@ function showColumnInView(column) {
 export function showLine(line) {
     if (NARROW_SCREEN.matches) showPane('code');
     showInCode(getLineStart(line), true, getLineEnd(line));
+}
+
+/**
+ * Selects a problem's exact range in the code and scrolls to it; on a narrow screen the code
+ * pane is shown first.
+ * @param {import('./state.js').Problem} problem - the problem, with its line and the columns
+ *   the check knows.
+ * @returns {void}
+ */
+export function showProblem(problem) {
+    if (NARROW_SCREEN.matches) showPane('code');
+    const [place] = getProblemRangesByLine(state.code, [problem]);
+    const range = getProblemRange(state.code, place.start, place.end);
+    showInCode(range.start, true, range.end);
 }

@@ -4,7 +4,7 @@
    user types in it, it is not made anew, so the cursor stays where it is;
    fields that do not apply are disabled, not hidden, so nothing moves. */
 
-import { TYPES, TYPE_NAMES, parseContent, buildContent } from './payload.js?v=5';
+import { TYPES, TYPE_NAMES, parseContent, buildContent } from './payload.js?v=6';
 import { FIELDS } from './payload-fields.js?v=2';
 import { STARTERS } from './samples.js?v=3';
 import { escapeAttribute } from './panel-html.js?v=2';

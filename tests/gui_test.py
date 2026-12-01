@@ -6,7 +6,7 @@
 Checks the document (design lines, ---, content), the code drawn from it and
 read back (scan check), the Content, Design and Check tabs writing into the
 code with one undo step each, the side panel as a column right of the stage
-(closed at the start, narrowing the stage when it opens), the problems,
+(closed at the start, narrowing the stage when it opens), the problems with their line, column and range,
 editing the caption in place, reading a code from a picture, every export format,
 many codes from a table, AI links, WebMCP tools, My documents, the viewer and the
 phone layout."""
@@ -209,6 +209,11 @@ with sync_playwright() as pw:
     p = get_problems(page)
     check_that(any('Unknown key "foo"' in x for x in p) and any('"ecc: X" is not valid' in x for x in p), 'unknown keys and invalid values are listed')
     check_that(get_state(page, 'S.problems.find(p => p.msg.includes("foo")).line') == 1, 'a problem has the line of its key')
+    check_that(get_state(page, '(p => [p.line, p.column, p.endColumn])(S.problems.find(p => p.msg.includes("ecc: X")))') == [2, 5, 6], 'an invalid value has the range of the value')
+    check_that('Line 3, column 6' in page.inner_text('#code-error'), 'the list shows the line and column')
+    page.locator('#code-error .pr-row').filter(has_text='ecc: X').first.click()
+    page.wait_for_timeout(200)
+    check_that(page.evaluate("(t => t.value.slice(t.selectionStart, t.selectionEnd))(document.querySelector('#code'))") == 'X', 'a click on the problem selects the value in the code')
 
     # --- Design tab writes its own line, one undo step ---
     set_code(page, 'color: #1d2b53\n---\nhttps://example.com\n')

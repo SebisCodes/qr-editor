@@ -3,16 +3,16 @@
    becomes one step when the user pauses), reset the design, pick a logo picture,
    and write a payment reference with its check digits. */
 
-import { state, areas } from './state.js?v=2';
+import { state, areas } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
-import { showToast } from './toast.js?v=2';
-import { setKey, setKeys, setContent, resetDesign, KEYS } from './qrdoc.js?v=4';
-import { parseContent, buildContent } from './payload.js?v=5';
+import { showToast } from './toast.js?v=3';
+import { setKey, setKeys, setContent, resetDesign, KEYS } from './qrdoc.js?v=5';
+import { parseContent, buildContent } from './payload.js?v=6';
 import { buildQrReference, buildCreditorReference } from './payload-bank.js?v=2';
-import { editCode } from './history.js?v=7';
-import { showLine } from './codeview.js?v=7';
-import { saveEditorState } from './documents.js?v=7';
-import { openLogoChoice } from './logo.js?v=7';
+import { editCode } from './history.js?v=8';
+import { showLine } from './codeview.js?v=8';
+import { saveEditorState } from './documents.js?v=8';
+import { openLogoChoice } from './logo.js?v=8';
 
 /** The prefix of a creditor reference: RF and its two check digits. */
 const CREDITOR_PREFIX = /^RF\d\d/i;

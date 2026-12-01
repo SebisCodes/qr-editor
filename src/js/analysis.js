@@ -2,17 +2,19 @@
 
    updateDocument(), after every change of the text:
      1. draw the document (drawing.js) and keep what was read in the state;
-     2. collect the problems of the header, the content type, the encoding and the design;
+     2. collect the problems of the header, the content type, the encoding and the design,
+        each with its place in the document (doc-places.js);
      3. show the problems and the drawn code;
      4. read the drawn code back after a short pause (the scan check, check.js) and add its
         result to the problems. */
 
-import { state, areas } from './state.js?v=2';
-import { drawDocument } from './drawing.js?v=3';
-import { getContentProblems } from './payload-check.js?v=2';
+import { state, areas } from './state.js?v=3';
+import { drawDocument } from './drawing.js?v=4';
+import { getContentProblems } from './payload-check.js?v=3';
 import { getDesignProblems, checkScan } from './check.js?v=4';
-import { renderBadge, renderPreview } from './preview.js?v=3';
-import { renderProblems } from './problems.js?v=7';
+import { renderBadge, renderPreview } from './preview.js?v=4';
+import { renderProblems } from './problems.js?v=8';
+import { getContentProblemPlace, getKeyPlace } from './doc-places.js?v=1';
 
 /** The pause after a change before the drawn code is read back, in milliseconds. */
 const SCAN_DELAY_MS = 260;
@@ -37,7 +39,7 @@ let scanTimer = 0;
 export function updateDocument() {
     const drawn = drawDocument(state.code);
     Object.assign(state, { doc: drawn.doc, content: drawn.content, type: drawn.type, design: drawn.doc.design, eff: drawn.eff, enc: drawn.enc, layout: drawn.layout });
-    state.coreProblems = getCoreProblems(drawn);
+    state.coreProblems = getCoreProblems(state.code, drawn);
     state.scan = null;
     updateProblems();
     renderPreview();
@@ -45,30 +47,19 @@ export function updateDocument() {
 }
 
 /**
- * Returns the problems of a drawn document without the scan check.
+ * Returns the problems of a drawn document without the scan check, each with its place.
+ * @param {string} code - the document as text.
  * @param {import('./drawing.js').DrawnDocument} drawn - the document read and drawn.
  * @returns {import('./state.js').Problem[]} the problems in the order they are found.
  */
-function getCoreProblems(drawn) {
+function getCoreProblems(code, drawn) {
     const { doc } = drawn;
-    const contentLine = doc.contentLine;
     const problems = [...doc.problems];
-    for (const problem of getContentProblems(drawn.type, drawn.content)) problems.push({ line: contentLine + (problem.at || 0), kind: problem.kind, msg: problem.msg });
-    if (drawn.enc.error) problems.push({ line: contentLine, kind: 'error', msg: drawn.enc.error });
-    if (drawn.layout) for (const problem of getDesignProblems(drawn.eff, drawn.layout, drawn.enc, drawn.type === 'swiss')) problems.push({ line: getKeyLine(doc, problem.key), kind: problem.kind, msg: problem.msg });
+    for (const problem of getContentProblems(drawn.type, drawn.content)) problems.push({ ...getContentProblemPlace(code, doc, problem), kind: problem.kind, msg: problem.msg });
+    if (drawn.enc.error) problems.push({ line: doc.contentLine, kind: 'error', msg: drawn.enc.error });
+    if (drawn.layout) for (const problem of getDesignProblems(drawn.eff, drawn.layout, drawn.enc, drawn.type === 'swiss')) problems.push({ ...getKeyPlace(doc, problem.key), kind: problem.kind, msg: problem.msg });
     problems.push(...getFixedDesignNotes(drawn));
     return problems;
-}
-
-/**
- * Returns the line a design problem is shown on: the key's own line, else the --- line, else the first line.
- * @param {Object} doc - the parsed document.
- * @param {string} key - the design key the problem is about.
- * @returns {number} the 0-based line.
- */
-function getKeyLine(doc, key) {
-    if (doc.set[key] != null) return doc.set[key];
-    return doc.header ? doc.sepLine : 0;
 }
 
 /**
@@ -81,9 +72,9 @@ function getFixedDesignNotes(drawn) {
     const notes = [];
     if (type === 'swiss') {
         const ignored = Object.keys(doc.set).filter(key => !SWISS_KEYS.includes(key));
-        if (ignored.length) notes.push({ line: doc.set[ignored[0]], kind: 'info', msg: `The Swiss QR bill is drawn as its standard requires - ${ignored.join(', ')} ${ignored.length === 1 ? 'is' : 'are'} not used` });
+        if (ignored.length) notes.push({ ...getKeyPlace(doc, ignored[0]), kind: 'info', msg: `The Swiss QR bill is drawn as its standard requires - ${ignored.join(', ')} ${ignored.length === 1 ? 'is' : 'are'} not used` });
     }
-    if (type === 'epc' && doc.set.ecc != null && doc.design.ecc !== 'M') notes.push({ line: doc.set.ecc, kind: 'info', msg: 'A SEPA payment code uses error correction M, as the standard requires' });
+    if (type === 'epc' && doc.set.ecc != null && doc.design.ecc !== 'M') notes.push({ ...getKeyPlace(doc, 'ecc'), kind: 'info', msg: 'A SEPA payment code uses error correction M, as the standard requires' });
     return notes;
 }
 
@@ -96,7 +87,7 @@ export function updateProblems() {
     const problems = [...state.coreProblems];
     const scanProblem = getScanProblem(state.scan, state.doc.contentLine);
     if (scanProblem) problems.unshift(scanProblem);
-    state.problems = problems.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.line - b.line);
+    state.problems = problems.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.line - b.line || (a.column ?? 0) - (b.column ?? 0));
     renderProblems();
     renderBadge();
     areas.panel?.render();

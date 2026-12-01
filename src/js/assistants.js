@@ -3,17 +3,17 @@
    Both get the same view of the open document (getAiState) and report their
    deliveries to the AI status at the AI button (shared aistatus.js). */
 
-import { state, ui, areas } from './state.js?v=2';
-import { showToast } from './toast.js?v=2';
+import { state, ui, areas } from './state.js?v=3';
+import { showToast } from './toast.js?v=3';
 import { store } from './files.js?v=7';
 import { TEMPLATES } from './samples.js?v=3';
 import { createAi } from './ai.js?v=7';
-import { createWebMcp } from './mcp.js?v=3';
-import { setKey, setContent, KEYS } from './qrdoc.js?v=4';
-import { TYPE_NAMES } from './payload.js?v=5';
-import { editCode, undo } from './history.js?v=7';
-import { openDocument, createDocument } from './documents.js?v=7';
-import { receiveDocument } from './incoming.js?v=7';
+import { createWebMcp, formatProblemLine } from './mcp.js?v=4';
+import { setKey, setContent, KEYS } from './qrdoc.js?v=5';
+import { TYPE_NAMES } from './payload.js?v=6';
+import { editCode, undo } from './history.js?v=8';
+import { openDocument, createDocument } from './documents.js?v=8';
+import { receiveDocument } from './incoming.js?v=8';
 
 /** Documents longer than this are sent to an AI with their pictures shortened. */
 const MAX_FULL_DOCUMENT = 60000;
@@ -75,7 +75,7 @@ function getAiState() {
         code: state.code.length > MAX_FULL_DOCUMENT ? state.code.replace(LONG_PICTURE, picture => picture.slice(0, SHORTENED_PICTURE_LENGTH) + '…(picture shortened)') : state.code,
         name: state.name, files: store.getSorted().map(file => file.name), about: getCodeSummary(),
         sel: state.code.slice(ui.codeArea.selectionStart, ui.codeArea.selectionEnd),
-        problems: state.problems.map(problem => `line ${problem.line + 1}: ${problem.msg}`),
+        problems: getAgentProblems().map(problem => `${formatProblemLine(problem)}: ${problem.msg}`),
         context: areas.sync?.getContext() || null,
     };
 }
@@ -152,7 +152,7 @@ export function createAgentTools() {
     return createWebMcp({
         onUse: () => areas.aiStatus.addDelivery('agent'),
         getState: getAiState,
-        getProblems: () => state.problems.map(problem => ({ ...problem, line: problem.line + 1 })),
+        getProblems: getAgentProblems,
         setContent: setAgentContent,
         setDesign: setAgentDesign,
         checkScan: waitForAgentScan,
@@ -221,4 +221,12 @@ function openNamedDocument(name) {
  */
 function createAgentDocument(name, code) {
     return createDocument(name || AGENT_DOCUMENT_NAME, code || TEMPLATES.link.code) && state.name;
+}
+
+/**
+ * Returns the problems of the open document as the agent and the AI prompt see them.
+ * @returns {Array<import('./mcp.js').EditorProblem>} the problems with 1-based line and column.
+ */
+function getAgentProblems() {
+    return state.problems.map(problem => ({ line: problem.line + 1, ...(problem.column != null && { column: problem.column + 1 }), kind: problem.kind, msg: problem.msg }));
 }

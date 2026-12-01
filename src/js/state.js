@@ -17,6 +17,8 @@ export const NARROW_SCREEN = matchMedia('(max-width: 860px)');
  * A problem found in the document, with its 0-based line.
  * @typedef {Object} Problem
  * @property {number} line - the 0-based line of the document it is about.
+ * @property {number} [column] - the 0-based column where its range starts, when known.
+ * @property {number} [endColumn] - the 0-based column after its range on the same line, when known.
  * @property {string} kind - "error", "warn" or "info".
  * @property {string} msg - the English text (translated when shown).
  */

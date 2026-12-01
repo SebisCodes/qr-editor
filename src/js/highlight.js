@@ -3,8 +3,8 @@
    content by its type (WiFi fields, vCard and event properties, payment lines,
    the scheme and parameters of links), with {{column}} placeholders marked. */
 
-import { KEYS } from './qrdoc.js?v=4';
-import { escapeHtml } from './state.js?v=2';
+import { KEYS } from './qrdoc.js?v=5';
+import { escapeHtml } from './state.js?v=3';
 
 /** A design line: indent, key, colon, value. */
 const KEY_LINE = /^(\s*)([A-Za-z][A-Za-z0-9-]*)(\s*:)(.*)$/;

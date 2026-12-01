@@ -5,8 +5,8 @@
    (panel-actions.js); the panel is drawn again from the document after each
    change, except while the panel itself writes (a color dragged, a form typed in). */
 
-import { startContentTab, renderContentTab, resetForm } from './panel-content.js?v=2';
-import { startDesignTab, renderDesignTab } from './panel-design.js?v=3';
+import { startContentTab, renderContentTab, resetForm } from './panel-content.js?v=3';
+import { startDesignTab, renderDesignTab } from './panel-design.js?v=4';
 import { startCheckTab, renderCheckTab } from './panel-check.js?v=3';
 
 /** The tab shown when no other is chosen. */
