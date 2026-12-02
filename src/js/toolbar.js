@@ -4,11 +4,11 @@
 import { state, ui, areas, getElement, getElements } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
 import { showToast } from './toast.js?v=3';
-import { renderSvg } from './draw.js?v=3';
+import { renderSvg } from './draw.js?v=4';
 import { saveFile, getSafeFileName } from './util.js?v=3';
 import { openDialog } from './dialogs.js?v=5';
-import { undo, redo } from './history.js?v=8';
-import { createFromTemplate } from './documents.js?v=8';
+import { undo, redo } from './history.js?v=9';
+import { createFromTemplate } from './documents.js?v=9';
 
 /** A downloaded SVG is sized so that the code itself (without quiet zone) is this wide, in millimetres. */
 const SVG_CODE_WIDTH_MM = 25;

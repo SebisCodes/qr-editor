@@ -4,7 +4,7 @@
 
 import { state, ui, escapeHtml } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
-import { renderMarks, showProblem } from './codeview.js?v=8';
+import { renderMarks, showProblem } from './codeview.js?v=9';
 import { formatPlace, getProblemRangesByLine } from './problem-marks.js?v=1';
 
 /** At most this many problems are listed above the code. */

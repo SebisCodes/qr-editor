@@ -25,7 +25,8 @@ documents stay there unless you send them somewhere yourself.
   line without `key: value` above `---`, design lines without `---`), and the checks of each
   content type (IBAN check digits, payment references, the WiFi password, dates of an event,
   link shorteners, a link with a space). A wavy line marks the exact place (the key, the
-  value, the field of the content); a click on a problem selects it in the code.
+  value, the field of the content); a click on a problem, in the list above the code or in the
+  **Check** tab, selects that exact place in the code.
 - Print size: from the scanning distance the smallest size, and the size of one module for a
   printed width.
 - Reading codes from a picture (opened, dropped or pasted) or the camera.
@@ -40,7 +41,7 @@ documents stay there unless you send them somewhere yourself.
 
 The tabs **Content**, **Design** and **Check** are in the side panel. The button at the top right
 of the work area opens it as a column right of the QR code's stage, which gets narrower, and closes it
-again; it is closed when the editor opens. On a phone it is the view **Edit**.
+again; the editor remembers whether it is open and shows it closed on the first visit. On a phone it is the view **Edit**.
 
 ## The QR document
 
@@ -119,6 +120,21 @@ written into the file), **JPEG**, **WebP**, **PDF** and **EPS** (vectors, width 
 gradients as shadings), the content as text, the `.qr` document, or all of them in one ZIP;
 **Copy** puts the code on the clipboard as a picture. SVG, PDF and EPS are scalable; a
 picture logo and some PDF and EPS captions are embedded as pictures.
+
+**Swiss QR bill:** for a Swiss QR bill, Export also offers the **payment part with receipt**
+as PDF or SVG, laid out as the SIX guidelines for the QR-bill ask (210 × 105 mm: receipt
+62 mm, payment part 148 mm, the code 46 × 46 mm with the Swiss cross). Choose the **page**
+(the part alone, or at the bottom of an A4 page with room for the invoice above it), the
+**language of the bill** (German, French, Italian or English: the headings such as
+"Payment part" and "Receipt" follow it, whatever the language of the editor) and the
+**cut lines** (lines with scissors for a bill sent as PDF, lines with the note "Separate
+before paying in", or none for perforated paper). A bill without a payer gets the blank field
+"Payable by (name/address)", a bill without an amount the blank amount field, both with
+corner marks.
+
+**Open in another editor:** the last entry of the format list opens the SVG of the code, the
+same file Download gives, as a new drawing in the SVG Editor in a new tab. It goes one way:
+the drawing stays in the SVG Editor.
 
 The download button in the bar and **Ctrl+S** (without a server) save the code as SVG. The
 `.qr` document is downloaded in **My documents** and in **Export**.

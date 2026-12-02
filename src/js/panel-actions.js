@@ -7,12 +7,12 @@ import { state, areas } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
 import { showToast } from './toast.js?v=3';
 import { setKey, setKeys, setContent, resetDesign, KEYS } from './qrdoc.js?v=5';
-import { parseContent, buildContent } from './payload.js?v=6';
+import { parseContent, buildContent } from './payload.js?v=7';
 import { buildQrReference, buildCreditorReference } from './payload-bank.js?v=2';
-import { editCode } from './history.js?v=8';
-import { showLine } from './codeview.js?v=8';
-import { saveEditorState } from './documents.js?v=8';
-import { openLogoChoice } from './logo.js?v=8';
+import { editCode } from './history.js?v=9';
+import { showProblem } from './codeview.js?v=9';
+import { saveEditorState } from './documents.js?v=9';
+import { openLogoChoice } from './logo.js?v=9';
 
 /** The prefix of a creditor reference: RF and its two check digits. */
 const CREDITOR_PREFIX = /^RF\d\d/i;
@@ -25,7 +25,7 @@ const KEYS_KEPT_AT_DEFAULT = ['ecc'];
 
 /**
  * Returns the functions the side panel calls.
- * @returns {Object} getState, setKey, setKeys, setContent, resetDesign, openLogoChoice, showLine, savePrint, writeReference, isEditing.
+ * @returns {Object} getState, setKey, setKeys, setContent, resetDesign, openLogoChoice, showProblem, savePrint, writeReference, isEditing.
  */
 export function getPanelActions() {
     return {
@@ -35,7 +35,7 @@ export function getPanelActions() {
         setContent: setPanelContent,
         resetDesign: () => editCode(resetDesign(state.code), { msg: translate('Design reset - "Undo" brings it back') }),
         openLogoChoice,
-        showLine,
+        showProblem,
         savePrint: saveEditorState,
         writeReference,
         isEditing: () => !!state.panelEdit,

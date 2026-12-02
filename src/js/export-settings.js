@@ -1,11 +1,14 @@
-/* The choices of the Export dialog: its elements, the format and sizes remembered
-   in this browser, and the sizes and file name a download is made with (used by
-   exportui.js and batch.js). */
+/* The choices of the Export dialog: its elements, the format, sizes and choices of
+   the payment part remembered in this browser, and the sizes and file name a
+   download is made with (used by exportui.js, export-bill.js and batch.js). */
 
 import { getSafeFileName } from './util.js?v=3';
 
 /** The media type of each format. */
-export const MIME = { svg: 'image/svg+xml', pdf: 'application/pdf', eps: 'application/postscript', png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', txt: 'text/plain', qr: 'text/plain' };
+export const MIME = {
+    svg: 'image/svg+xml', pdf: 'application/pdf', eps: 'application/postscript', png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', txt: 'text/plain', qr: 'text/plain',
+    'bill-pdf': 'application/pdf', 'bill-svg': 'image/svg+xml',
+};
 
 /** Where the chosen format and sizes are remembered. */
 const PREFERENCES_KEY = 'qreditor.export';
@@ -62,6 +65,8 @@ function getDialogElements() {
         pixels: get('#ex-px'), dpi: get('#ex-dpi'), mm: get('#ex-mm'), measureInfo: get('#ex-measure-info'),
         batchTable: get('#ex-batch-csv'), batchName: get('#ex-batch-name'), batchFormat: get('#ex-batch-format'), batchInfo: get('#ex-batch-info'), batchFile: get('#ex-batch-file'),
         download: get('#ex-download'), zip: get('#ex-zip'), copy: get('#ex-copy'), batchOpen: get('#ex-batch-open'),
+        billGroup: get('#ex-bill-group'), billPage: get('#ex-bill-page'), billLanguage: get('#ex-bill-language'), billLines: get('#ex-bill-lines'),
+        otherEditors: get('#ex-other-editors'),
     };
 }
 
@@ -75,6 +80,17 @@ function readPreferences() {
     if (preferences.px) elements.pixels.value = preferences.px;
     if (preferences.dpi) elements.dpi.value = preferences.dpi;
     if (preferences.mm) elements.mm.value = preferences.mm;
+    for (const [key, select] of [['billPage', elements.billPage], ['billLanguage', elements.billLanguage], ['billLines', elements.billLines]]) {
+        if ([...select.options].some(option => option.value === preferences[key])) select.value = preferences[key];
+    }
+}
+
+/**
+ * Tells whether the language of the bill is remembered.
+ * @returns {boolean} true when the browser remembers one.
+ */
+export function hasRememberedBillLanguage() {
+    return !!preferences.billLanguage;
 }
 
 /**
@@ -90,7 +106,24 @@ export function hasRememberedWidth() {
  * @returns {void}
  */
 export function savePreferences() {
-    try { localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ format: elements.format.value, px: elements.pixels.value, dpi: elements.dpi.value, mm: elements.mm.value })); } catch (error) { /* storage blocked */ }
+    const choices = { format: elements.format.value, px: elements.pixels.value, dpi: elements.dpi.value, mm: elements.mm.value, ...getBillChoiceValues() };
+    try { localStorage.setItem(PREFERENCES_KEY, JSON.stringify(choices)); } catch (error) { /* storage blocked */ }
+}
+
+/**
+ * Returns the choices of the payment part under the names they are remembered by.
+ * @returns {{billPage: string, billLanguage: string, billLines: string}} page, language of the bill and cut lines.
+ */
+function getBillChoiceValues() {
+    return { billPage: elements.billPage.value, billLanguage: elements.billLanguage.value, billLines: elements.billLines.value };
+}
+
+/**
+ * Returns the choices the payment part of a Swiss QR bill is made with.
+ * @returns {{page: string, language: string, lines: string}} "alone" or "a4", de / fr / it / en, and "scissors", "note" or "none".
+ */
+export function getBillChoices() {
+    return { page: elements.billPage.value, language: elements.billLanguage.value, lines: elements.billLines.value };
 }
 
 /**

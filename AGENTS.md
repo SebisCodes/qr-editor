@@ -35,7 +35,12 @@ docs/         USAGE.md and EMBEDDING.md
 `src/js/app.js` starts the editor and wires its areas together; each area has a module of
 its own, and every file starts with a comment that says what it does. `sync.js` (webhook and
 embedding), `prompt-parts.js` (the parts of the AI prompt), `i18n.js`, `dialogs.js`, `zip.js`,
-`wrap.js`, `post.php` and `src/php/` are the same files in every giit editor.
+`wrap.js`, `side-panel.js` (the side panel's column and its remembered state), `post.php` and
+`src/php/` are the same files in every giit editor; `open-in-editor.js` (the Export row and the
+link that opens the SVG of the code in the SVG Editor) is the same file in every editor with
+"Open in another editor". `bill.js`, `bill-section.js`, `bill-text.js` and `bill-marks.js` lay
+out the payment part with receipt of a Swiss QR bill in mm; `export-pdf.js` and `draw.js` write
+it as PDF and SVG.
 
 ## Languages
 
@@ -69,3 +74,7 @@ python tests/window_test.py    # the editor in its own window opened by a page
 `window.qrEditor` is a hook the tests use. After changing a script, raise the `?v=` of
 `app.js` in `src/templates/editor.php` (and of a changed module where the importing file
 carries one) so browsers load the new code.
+
+On GitHub, `.github/workflows/check.yml` runs at every push and pull request: the syntax of
+every JavaScript, PHP and Python file and the tests that run in Node (`tests/problems_test.py`).
+A new test that runs in Node gets a step there.

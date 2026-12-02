@@ -1,22 +1,23 @@
 /**
- * Writing layouts (render.js createLayout) as a PDF 1.4 file, one page per
- * layout: paths as vectors, gradients as shadings, the caption in Helvetica
- * Bold when its letters exist in Windows-1252 (otherwise as a picture), a
- * picture logo as an image. Objects are numbered from 1 in the order they are
- * added; 1 is the catalog, 2 the page tree, 3 the font.
+ * Writing layouts (render.js createLayout, bill.js createBillLayout) as a PDF
+ * 1.4 file, one page per layout: paths as vectors, gradients as shadings, the
+ * caption in Helvetica Bold and the lines of a payment part in Helvetica or
+ * Helvetica Bold when their letters exist in Windows-1252 (otherwise as a
+ * picture), a picture logo as an image. Objects are numbered from 1 in the
+ * order they are added; 1 is the catalog, 2 the page tree, 3 and 4 the fonts.
  *
  * convertToPdf() runs these steps:
- *   1. add the font;
+ *   1. add the fonts;
  *   2. per layout: the drawing operations, the shadings and images they use,
  *      the content stream and the page;
  *   3. fill in catalog and page tree, add the document information;
  *   4. write the objects with their cross-reference table.
  */
 
-import { importImages } from './draw.js?v=3';
+import { importImages } from './draw.js?v=4';
 import {
     BASELINE_SHIFT, MM_PER_INCH, POINTS_PER_MM, createPixelPicture, formatPostScriptPath, formatRgb, getCaptionBox, renderShading,
-} from './export-vector.js?v=3';
+} from './export-vector.js?v=4';
 import { formatNumber } from './shapes.js?v=2';
 
 const encoder = new TextEncoder();
@@ -25,7 +26,10 @@ const PDF_HEADER = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
 const CATALOG_NUMBER = 1;
 const PAGES_NUMBER = 2;
 const FONT_NUMBER = 3;
+const REGULAR_FONT_NUMBER = 4;
 const FONT_DICTIONARY = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+const REGULAR_FONT_DICTIONARY = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+const BOLD_FROM = 600;                  // a label of this weight or more is set in Helvetica Bold
 const INFO_DICTIONARY = '<< /Producer (QR Editor, qr.giit.ch) /Creator (QR Editor, qr.giit.ch) >>';
 const PATH_OPERATORS = { M: 'm', L: 'l', C: 'c', Z: 'h' };
 const PICTURE_DPI = 600;
@@ -43,7 +47,7 @@ const ASCII_END = 0x7f;
  * @property {Array<?Uint8Array>} objects - the objects of the file so far (object n at index n - 1).
  * @property {Layout} layout - the layout of the page.
  * @property {number} sizeMm - the width of the page in millimetres.
- * @property {function(string, number, string=): number} measureText - the width of a text at a font size.
+ * @property {function(string, number, string=, number=): number} measureText - the width of a text at a font size (font, weight).
  * @property {Map<string, HTMLImageElement>} images - the loaded pictures of the layout.
  * @property {Array<string>} operations - the drawing operations of the page.
  * @property {Array<number>} shadings - the object numbers of the shadings the page uses.
@@ -54,12 +58,12 @@ const ASCII_END = 0x7f;
  * Writes one or more layouts as a PDF file.
  * @param {Layout} layout - the layout, used when pages is null.
  * @param {number} sizeMm - the width of each page in millimetres.
- * @param {function(string, number, string=): number} measureText - the width of a text at a font size (and font).
+ * @param {function(string, number, string=, number=): number} measureText - the width of a text at a font size (and font, weight).
  * @param {?Array<Layout>} [pages] - several layouts, one page each.
  * @returns {Promise<Blob>} the PDF file.
  */
 export async function convertToPdf(layout, sizeMm, measureText, pages = null) {
-    const objects = [null, null, encoder.encode(FONT_DICTIONARY)];
+    const objects = [null, null, encoder.encode(FONT_DICTIONARY), encoder.encode(REGULAR_FONT_DICTIONARY)];
     const pageNumbers = [];
     for (const pageLayout of pages || [layout]) await addPdfPage(objects, pageNumbers, pageLayout, sizeMm, measureText);
     objects[CATALOG_NUMBER - 1] = encoder.encode(`<< /Type /Catalog /Pages ${PAGES_NUMBER} 0 R >>`);
@@ -109,7 +113,7 @@ async function addPdfPage(objects, pageNumbers, layout, sizeMm, measureText) {
 function renderPdfResources(page) {
     const shadings = page.shadings.length ? ` /Shading << ${page.shadings.map(number => `/Sh${number} ${number} 0 R`).join(' ')} >>` : '';
     const pictures = page.pictures.length ? ` /XObject << ${page.pictures.map(number => `/Im${number} ${number} 0 R`).join(' ')} >>` : '';
-    return `<< /Font << /F1 ${FONT_NUMBER} 0 R >>${shadings}${pictures} >>`;
+    return `<< /Font << /F1 ${FONT_NUMBER} 0 R /F2 ${REGULAR_FONT_NUMBER} 0 R >>${shadings}${pictures} >>`;
 }
 
 /**
@@ -120,11 +124,12 @@ function renderPdfResources(page) {
  */
 async function addPdfItem(page, item) {
     if (item.t === 'path') addPdfPath(page, item);
-    else if (item.t === 'stroke') page.operations.push(`${formatRgb(item.color)} RG ${formatNumber(item.width)} w 1 J 1 j\n${formatPostScriptPath(item.d, PATH_OPERATORS)}\nS`);
+    else if (item.t === 'stroke') page.operations.push(`${formatRgb(item.color)} RG ${formatNumber(item.width)} w ${item.cap === 'butt' ? '0 J 0 j' : '1 J 1 j'}\n${formatPostScriptPath(item.d, PATH_OPERATORS)}\nS`);
     else if (item.t === 'image') {
         const pixels = Math.min(MAX_PICTURE_PIXELS, Math.ceil(PICTURE_DPI / MM_PER_INCH * page.sizeMm * item.w / page.layout.w));
         await addPdfPicture(page, await createPixelPicture(item, page.images, pixels / item.w), item);
     } else if (item.t === 'text') await addPdfText(page, item);
+    else if (item.t === 'label') await addPdfLabel(page, item);
 }
 
 /**
@@ -161,6 +166,27 @@ async function addPdfText(page, item) {
         return;
     }
     const box = getCaptionBox(item, page.measureText);
+    await addPdfPicture(page, await createPixelPicture(box, page.images, Math.ceil(PICTURE_DPI / MM_PER_INCH * page.sizeMm / page.layout.w)), box);
+}
+
+/**
+ * Adds a line of text at its baseline: in Helvetica or Helvetica Bold when all its letters exist in
+ * Windows-1252, otherwise as picture.
+ * @param {PdfPage} page - the page.
+ * @param {LayoutItem} item - the label item.
+ * @returns {Promise<void>} resolves when the line is added.
+ */
+async function addPdfLabel(page, item) {
+    const bytes = getWinAnsiBytes(item.text);
+    const width = item.align === 'end' || item.align === 'middle' || !bytes ? page.measureText(item.text, item.size, item.font, item.weight) : 0;
+    const left = item.x - (item.align === 'end' ? width : item.align === 'middle' ? width / 2 : 0);
+    if (bytes) {
+        const font = item.weight >= BOLD_FROM ? 'F1' : 'F2';
+        page.operations.push(`BT /${font} ${formatNumber(item.size)} Tf ${formatRgb(item.fill)} rg 1 0 0 -1 ${formatNumber(left)} ${formatNumber(item.y)} Tm ${formatPdfString(bytes)} Tj ET`);
+        return;
+    }
+    const line = { ...item, t: 'text', x: left + width / 2, y: item.y - item.size * BASELINE_SHIFT };
+    const box = getCaptionBox(line, (text, size) => page.measureText(text, size, item.font, item.weight));
     await addPdfPicture(page, await createPixelPicture(box, page.images, Math.ceil(PICTURE_DPI / MM_PER_INCH * page.sizeMm / page.layout.w)), box);
 }
 

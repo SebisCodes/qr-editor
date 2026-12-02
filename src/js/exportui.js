@@ -1,18 +1,22 @@
 /* The Export dialog: SVG, PDF, EPS (vectors, width in mm), PNG, JPEG, WebP
    (width in pixels, PNG with its dpi), the content as text, the .qr document,
-   all of them in one ZIP, copying as picture or text, and many codes from a
-   table (batch.js). The chosen format and sizes are remembered in this browser. */
+   all of them in one ZIP, copying as picture or text, many codes from a table
+   (batch.js), the payment part with receipt of a Swiss QR bill (export-bill.js)
+   and the SVG of the code opened in the SVG Editor (open-in-editor.js). The
+   chosen format and sizes are remembered in this browser. */
 
-import { renderSvg } from './draw.js?v=3';
-import { convertToPdf, convertToEps, convertToImage, createCodeCanvas } from './export.js?v=4';
+import { renderSvg } from './draw.js?v=4';
+import { convertToPdf, convertToEps, convertToImage, createCodeCanvas } from './export.js?v=5';
 import { openDialog } from './dialogs.js?v=5';
 import { createZip } from './zip.js?v=4';
 import { saveFile } from './util.js?v=3';
-import { MIME, DEFAULT_DPI, createExportSettings, hasRememberedWidth, savePreferences, getFileName, getPixelWidth, getWidthMm, getPngDpi, getSvgSize } from './export-settings.js?v=2';
-import { startBatch, updateBatch, exportBatch, parseTable, getFilledDocument } from './batch.js?v=3';
+import { MIME, DEFAULT_DPI, createExportSettings, hasRememberedWidth, savePreferences, getFileName, getPixelWidth, getWidthMm, getPngDpi, getSvgSize } from './export-settings.js?v=3';
+import { startBatch, updateBatch, exportBatch, parseTable, getFilledDocument } from './batch.js?v=4';
+import { isBillFormat, startBillChoices, showBillGroup, createDocumentBillLayout, renderBillSvg, createBillFile, getBillSizeText } from './export-bill.js?v=1';
+import { startOpenInEditor } from './open-in-editor.js?v=1';
 
 /** The file extension of each format. */
-const EXTENSION = { svg: 'svg', pdf: 'pdf', eps: 'eps', png: 'png', jpeg: 'jpg', webp: 'webp', txt: 'txt', qr: 'qr' };
+const EXTENSION = { svg: 'svg', pdf: 'pdf', eps: 'eps', png: 'png', jpeg: 'jpg', webp: 'webp', txt: 'txt', qr: 'qr', 'bill-pdf': 'pdf', 'bill-svg': 'svg' };
 
 /** The formats made as pictures in pixels. */
 const PICTURE = new Set(['png', 'jpeg', 'webp']);
@@ -28,6 +32,15 @@ const MIN_MODULE_MM = 0.4;
 
 /** Millimetres per inch. */
 const MM_PER_INCH = 25.4;
+
+/** The editor that "Open in another editor" opens the SVG of the code in. */
+const OTHER_EDITORS = ['svg'];
+
+/** The message when the document has no code to export. */
+const NO_CODE = 'There is no code yet - see the problems above the code.';
+
+/** The message when the payment part is asked for a document that is no Swiss QR bill. */
+const NO_BILL = 'The document is not a Swiss QR bill';
 
 /** The editor's functions, set by startExport. */
 let editor = null;
@@ -65,10 +78,29 @@ export function startExport(exportEditor) {
     elements.download.addEventListener('click', saveChosenFormat);
     elements.zip.addEventListener('click', saveAllAsZip);
     elements.copy.addEventListener('click', copyChosen);
-    [elements.format, elements.pixels, elements.dpi, elements.mm, elements.batchFormat, elements.batchName].forEach(input => input.addEventListener('change', update));
+    [elements.format, elements.pixels, elements.dpi, elements.mm, elements.batchFormat, elements.batchName, elements.billPage, elements.billLanguage, elements.billLines]
+        .forEach(input => input.addEventListener('change', update));
     [elements.pixels, elements.dpi, elements.mm, elements.name].forEach(input => input.addEventListener('input', update));
     startBatch(editor, elements);
+    startBillChoices(elements);
+    startOpenInEditor({
+        editor: { editor: 'qr', code: () => editor.getState().code, name: () => editor.getState().name, toast: editor.showToast, t: editor.translate },
+        targets: OTHER_EDITORS, build: buildEditorSvg, entryPlace: elements.otherEditors,
+    });
     return { open, update, createBlob, exportBatch, parseTable, getFilledDocument };
+}
+
+/**
+ * Makes the document the SVG Editor opens: the SVG of the code, as Download saves it.
+ * @param {string} to - the target format, "svg".
+ * @param {string} name - the name of the document, written as the title of the drawing.
+ * @returns {Promise<import('./open-in-editor.js').TargetDocument>} the SVG; nothing is lost.
+ * @throws {Error} when there is no code.
+ */
+async function buildEditorSvg(to, name) {
+    const layout = editor.getState().layout;
+    if (!layout) throw new Error(NO_CODE);
+    return { code: renderSvg(layout, { ...getSvgSize(layout), title: name }), lost: [] };
 }
 
 /**
@@ -77,6 +109,7 @@ export function startExport(exportEditor) {
  */
 function open() {
     elements.name.value = editor.getState().name;
+    showBillGroup(elements, editor.getState().type === 'swiss');
     if (editor.getState().type === 'swiss' && !hasRememberedWidth()) elements.mm.value = SWISS_MM;
     update();
     openDialog(elements.dialog);
@@ -87,14 +120,16 @@ function open() {
  * @returns {void}
  */
 function update() {
+    if (isBillFormat(elements.format.value)) showBillGroup(elements, editor.getState().type === 'swiss');
     const format = elements.format.value, state = editor.getState();
-    const isText = format === 'svg' || format === 'txt' || format === 'qr';
+    const isText = format === 'svg' || format === 'txt' || format === 'qr' || format === 'bill-svg';
     showFormatFields(format, isText);
     if (!state.layout && format !== 'txt' && format !== 'qr' && format !== 'batch') { showNoCode(); return; }
     if (format === 'svg') elements.text.value = renderSvg(state.layout, getSvgSize(state.layout));
     else if (format === 'txt') elements.text.value = state.content;
     else if (format === 'qr') elements.text.value = state.code;
-    if (PICTURE.has(format)) showPictureSize(format, state.layout);
+    if (isBillFormat(format)) showBill(format, state);
+    else if (PICTURE.has(format)) showPictureSize(format, state.layout);
     else if (format === 'svg' || format === 'pdf' || format === 'eps') showVectorSize(format, state.layout);
     else if (format === 'batch') updateBatch();
     else elements.info.textContent = '';
@@ -113,11 +148,12 @@ function showFormatFields(format, isText) {
     dialog.querySelectorAll('.only-picture').forEach(element => { element.hidden = !PICTURE.has(format); });
     dialog.querySelectorAll('.only-measure').forEach(element => { element.hidden = !isVector; });
     dialog.querySelectorAll('.only-batch').forEach(element => { element.hidden = format !== 'batch'; });
+    dialog.querySelectorAll('.only-bill').forEach(element => { element.hidden = !isBillFormat(format); });
     dpi.closest('label').classList.toggle('off', format !== 'png');
     dpi.disabled = format !== 'png';
     elements.text.hidden = !isText;
     hint.hidden = isText || format === 'batch';
-    elements.copy.hidden = format === 'batch' || format === 'pdf' || format === 'eps';
+    elements.copy.hidden = format === 'batch' || format === 'pdf' || format === 'eps' || format === 'bill-pdf';
     elements.zip.hidden = format === 'batch';
 }
 
@@ -128,8 +164,20 @@ function showFormatFields(format, isText) {
 function showNoCode() {
     elements.text.value = '';
     hint.hidden = false;
-    hint.textContent = editor.translate('There is no code yet - see the problems above the code.');
+    hint.textContent = editor.translate(NO_CODE);
     elements.info.textContent = '';
+}
+
+/**
+ * Shows the payment part: its SVG in the field, or a note for the PDF, and the size of its page.
+ * @param {string} format - "bill-pdf" or "bill-svg".
+ * @param {import('./state.js').EditorState} state - the document, a Swiss QR bill.
+ * @returns {void}
+ */
+function showBill(format, state) {
+    if (format === 'bill-svg') elements.text.value = renderBillSvg(createDocumentBillLayout(state, editor.getCaptionWidth), getFileName());
+    else hint.textContent = editor.translate('(The payment part with receipt as the Swiss standard lays it out, as vectors - made when you download it.)');
+    elements.info.textContent = getBillSizeText();
 }
 
 /**
@@ -173,7 +221,9 @@ async function createBlob(format, state = editor.getState(), fileTitle = state.n
     const layout = state.layout;
     if (format === 'txt') return new Blob([state.content], { type: 'text/plain;charset=utf-8' });
     if (format === 'qr') return new Blob([state.code], { type: 'text/plain;charset=utf-8' });
-    if (!layout) throw new Error(editor.translate('There is no code yet - see the problems above the code.'));
+    if (!layout) throw new Error(editor.translate(NO_CODE));
+    if (isBillFormat(format) && state.type !== 'swiss') throw new Error(editor.translate(NO_BILL));
+    if (isBillFormat(format)) return createBillFile(format, state, fileTitle, editor.getCaptionWidth);
     if (format === 'svg') return new Blob([renderSvg(layout, { ...getSvgSize(layout), title: fileTitle })], { type: MIME.svg });
     if (format === 'pdf') return convertToPdf(layout, getWidthMm(), editor.getCaptionWidth);
     if (format === 'eps') return convertToEps(layout, getWidthMm(), editor.getCaptionWidth, fileTitle);

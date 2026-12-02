@@ -13,7 +13,7 @@
 import {
     formatIban, getCreditorReferenceProblem, getIbanProblem, getQrReferenceProblem, isQrIban, isValidAmount,
 } from './payload-bank.js?v=2';
-import { EPC_LINE, SWISS_LINE } from './payload-payment.js?v=2';
+import { EPC_LINE, SWISS_LINE } from './payload-payment.js?v=3';
 import { getUtf8Length, splitLines } from './payload-text.js?v=2';
 import { findMatchRange, getLineRange } from './payload-place.js?v=1';
 

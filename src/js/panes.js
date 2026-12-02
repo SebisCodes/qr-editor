@@ -1,12 +1,12 @@
 /* The panes of the work area: the splitter between code and stage (dragged or
-   moved with the arrow keys, remembered in the settings), the side panel (a
-   column on the desktop, closed at the start), and on a narrow screen the tabs
-   that show one pane at a time. */
+   moved with the arrow keys, remembered in the settings) and on a narrow screen
+   the tabs that show one pane at a time. The side panel's column is
+   side-panel.js. */
 
 import { state, ui, getNumberInRange, getElement, getElements } from './state.js?v=3';
-import { resizePreview } from './preview.js?v=4';
-import { renderCode, syncScroll } from './codeview.js?v=8';
-import { saveEditorState } from './documents.js?v=8';
+import { resizePreview } from './preview.js?v=5';
+import { renderCode, syncScroll } from './codeview.js?v=9';
+import { saveEditorState } from './documents.js?v=9';
 
 /** The smallest and largest share of the code pane. */
 const MIN_SPLIT = 0.12;
@@ -19,26 +19,13 @@ const SPLIT_STEP = 0.03;
 const splitter = getElement('#splitter');
 
 /**
- * Lets the splitter be dragged and moved with the arrow keys, the pane tabs switch panes and the
- * side panel's button open and close the side panel's column.
+ * Lets the splitter be dragged and moved with the arrow keys and the pane tabs switch panes.
  * @returns {void}
  */
 export function startPanes() {
     splitter.addEventListener('pointerdown', startSplitDrag);
     splitter.addEventListener('keydown', moveSplitOnKey);
     getElements('[data-pane]').forEach(button => button.addEventListener('click', () => showPane(button.dataset.pane)));
-    showSidePanel(false);
-    getElement('#btn-panel').addEventListener('click', () => showSidePanel(ui.work.dataset.panel !== 'open'));
-}
-
-/**
- * Opens or closes the side panel's column.
- * @param {boolean} isOpen - true to open it.
- * @returns {void}
- */
-export function showSidePanel(isOpen) {
-    ui.work.dataset.panel = isOpen ? 'open' : 'closed';
-    getElement('#btn-panel').setAttribute('aria-expanded', String(isOpen));
 }
 
 /**

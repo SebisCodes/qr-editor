@@ -9,11 +9,11 @@
         result to the problems. */
 
 import { state, areas } from './state.js?v=3';
-import { drawDocument } from './drawing.js?v=4';
-import { getContentProblems } from './payload-check.js?v=3';
-import { getDesignProblems, checkScan } from './check.js?v=4';
-import { renderBadge, renderPreview } from './preview.js?v=4';
-import { renderProblems } from './problems.js?v=8';
+import { drawDocument } from './drawing.js?v=5';
+import { getContentProblems } from './payload-check.js?v=4';
+import { getDesignProblems, checkScan } from './check.js?v=5';
+import { renderBadge, renderPreview } from './preview.js?v=5';
+import { renderProblems } from './problems.js?v=9';
 import { getContentProblemPlace, getKeyPlace } from './doc-places.js?v=1';
 
 /** The pause after a change before the drawn code is read back, in milliseconds. */

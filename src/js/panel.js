@@ -5,9 +5,9 @@
    (panel-actions.js); the panel is drawn again from the document after each
    change, except while the panel itself writes (a color dragged, a form typed in). */
 
-import { startContentTab, renderContentTab, resetForm } from './panel-content.js?v=3';
-import { startDesignTab, renderDesignTab } from './panel-design.js?v=4';
-import { startCheckTab, renderCheckTab } from './panel-check.js?v=3';
+import { startContentTab, renderContentTab, resetForm } from './panel-content.js?v=4';
+import { startDesignTab, renderDesignTab } from './panel-design.js?v=5';
+import { startCheckTab, renderCheckTab } from './panel-check.js?v=4';
 
 /** The tab shown when no other is chosen. */
 const DEFAULT_TAB = 'content';
@@ -30,7 +30,7 @@ let actions = null;
  * @property {function(string, boolean=, string=): void} setContent - sets the content (merge, message).
  * @property {function(): void} resetDesign - removes every design line.
  * @property {function(): void} openLogoChoice - opens the choice of a logo picture.
- * @property {function(number): void} showLine - selects a line in the code.
+ * @property {function(import('./state.js').Problem): void} showProblem - selects a problem's exact range in the code.
  * @property {function(): void} savePrint - stores the print sizes.
  * @property {function(string): void} writeReference - writes a payment reference ("qrr" or "scor").
  * @property {function(): boolean} isEditing - the panel itself is writing.

@@ -17,7 +17,7 @@
 
 import { buildContact, parseContact } from './payload-contact.js?v=3';
 import { buildEvent, parseEvent } from './payload-event.js?v=3';
-import { buildEpc, buildSwiss, parseEpc, parseSwiss } from './payload-payment.js?v=2';
+import { buildEpc, buildSwiss, parseEpc, parseSwiss } from './payload-payment.js?v=3';
 import {
     buildEmail, buildLink, buildLocation, buildPhone, buildSms, buildText, buildWifi,
     parseEmail, parseLink, parseLocation, parsePhone, parseSms, parseText, parseWifi,

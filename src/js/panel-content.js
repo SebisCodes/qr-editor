@@ -4,7 +4,7 @@
    user types in it, it is not made anew, so the cursor stays where it is;
    fields that do not apply are disabled, not hidden, so nothing moves. */
 
-import { TYPES, TYPE_NAMES, parseContent, buildContent } from './payload.js?v=6';
+import { TYPES, TYPE_NAMES, parseContent, buildContent } from './payload.js?v=7';
 import { FIELDS } from './payload-fields.js?v=2';
 import { STARTERS } from './samples.js?v=3';
 import { escapeAttribute } from './panel-html.js?v=2';
@@ -235,7 +235,9 @@ function writeForm(merge = false) {
     const state = actions.getState();
     // The form on screen decides: typing can change the detected kind before the form is made anew.
     const type = body.dataset.type || state.type;
-    const content = buildContent(type, readForm(type));
+    // Values the form has no field for (the alternative procedures of a Swiss QR bill) stay as the content holds them.
+    const kept = type === state.type ? parseContent(type, state.content) : {};
+    const content = buildContent(type, { ...kept, ...readForm(type) });
     formContent = content;
     updateEnabledFields(type);
     actions.setContent(content, merge);

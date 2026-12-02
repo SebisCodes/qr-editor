@@ -17,7 +17,7 @@ export const SWISS_LINE = {
     type: 0, version: 1, coding: 2, iban: 3, addressType: 4, name: 5, street: 6, house: 7, zip: 8, city: 9, country: 10,
     ultimateFirst: 11, ultimateLast: 17, amount: 18, currency: 19,
     debtorAddressType: 20, debtorName: 21, debtorStreet: 22, debtorHouse: 23, debtorZip: 24, debtorCity: 25, debtorCountry: 26,
-    referenceType: 27, reference: 28, message: 29, trailer: 30, billing: 31,
+    referenceType: 27, reference: 28, message: 29, trailer: 30, billing: 31, procedure1: 32, procedure2: 33,
 };
 
 const EPC_HEADER = ['BCD', '002', '1', 'SCT'];               // service tag, version, UTF-8, SEPA credit transfer
@@ -76,8 +76,8 @@ function formatPaymentAmount(amount) {
 /**
  * Reads a Swiss Payments Code; a missing country is CH, a missing currency CHF.
  * @param {string} content - the content SPC….
- * @returns {Object<string, string>} the creditor, amount, debtor (d…), reference, message, billing information
- *   and the address types addrType and dAddrType.
+ * @returns {Object<string, string>} the creditor, amount, debtor (d…), reference, message, billing information,
+ *   the two alternative procedures (procedure1, procedure2) and the address types addrType and dAddrType.
  */
 export function parseSwiss(content) {
     const lines = splitLines(content);
@@ -92,6 +92,7 @@ export function parseSwiss(content) {
         amount: getLine('amount'), currency: getLine('currency') || DEFAULT_CURRENCY,
         dname: getLine('debtorName'), dstreet: getLine('debtorStreet'), dhouse: getLine('debtorHouse'), dzip: getLine('debtorZip'), dcity: getLine('debtorCity'), dcountry: getLine('debtorCountry'),
         reftype: getLine('referenceType') || NO_REFERENCE, reference: getLine('reference'), message: getLine('message'), billing: getLine('billing'),
+        procedure1: getLine('procedure1'), procedure2: getLine('procedure2'),
         addrType: getLine('addressType') || STRUCTURED_ADDRESS, dAddrType: getLine('debtorAddressType'),
     };
 }
@@ -107,8 +108,9 @@ function getSwissLine(lines, name) {
 }
 
 /**
- * Writes a Swiss Payments Code with structured addresses: 31 elements, the billing information
- * as 32nd when there is one; line breaks inside a value become spaces.
+ * Writes a Swiss Payments Code with structured addresses: 31 elements, then the billing information
+ * and the two alternative procedures as far as the last of them that has a value; line breaks inside
+ * a value become spaces.
  * @param {Object<string, string>} fields - the fields as parseSwiss() returns them.
  * @returns {string} the content SPC….
  */
@@ -120,7 +122,9 @@ export function buildSwiss(fields) {
         ...new Array(ADDRESS_LINES).fill(''),                    // the ultimate creditor stays empty
         formatPaymentAmount(fields.amount), fields.currency || DEFAULT_CURRENCY,
         ...getDebtorLines(fields), referenceType, reference, fields.message || '', SWISS_TRAILER];
-    if (fields.billing) out.push(fields.billing);
+    const extra = [fields.billing, fields.procedure1, fields.procedure2].map(value => value || '');
+    while (extra.length && !extra[extra.length - 1]) extra.pop();
+    out.push(...extra);
     return out.map(value => String(value ?? '').replace(/[\r\n]+/g, ' ').trim()).join('\n');
 }
 

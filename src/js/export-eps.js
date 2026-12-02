@@ -11,10 +11,10 @@
  *   3. the end of the page.
  */
 
-import { importImages } from './draw.js?v=3';
+import { importImages } from './draw.js?v=4';
 import {
     BASELINE_SHIFT, MM_PER_INCH, POINTS_PER_MM, createPixelPicture, formatPostScriptPath, formatRgb, getCaptionBox, getRgb, renderShading,
-} from './export-vector.js?v=3';
+} from './export-vector.js?v=4';
 import { formatNumber } from './shapes.js?v=2';
 
 const EPS_TYPE = 'application/postscript';

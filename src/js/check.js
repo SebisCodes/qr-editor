@@ -14,8 +14,8 @@
  */
 
 import '../vendor/jsqr/jsQR.js';
-import { drawCanvas, importImages } from './draw.js?v=3';
-import { RECOVERY } from './render.js?v=4';
+import { drawCanvas, importImages } from './draw.js?v=4';
+import { RECOVERY } from './render.js?v=5';
 
 /**
  * The design a code is drawn with (qrdoc.js DEFAULTS keys, values as strings).

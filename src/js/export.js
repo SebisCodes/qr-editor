@@ -4,10 +4,10 @@
  * pixels. A PNG gets its resolution (dpi) written in.
  */
 
-import { drawCanvas, importImages } from './draw.js?v=3';
+import { drawCanvas, importImages } from './draw.js?v=4';
 
-export { convertToPdf } from './export-pdf.js?v=3';
-export { convertToEps } from './export-eps.js?v=3';
+export { convertToPdf } from './export-pdf.js?v=4';
+export { convertToEps } from './export-eps.js?v=4';
 
 const PNG_TYPE = 'image/png';
 const JPEG_TYPE = 'image/jpeg';

@@ -5,8 +5,8 @@
  * hold otherwise.
  */
 
-import { getGradientLine } from './draw.js?v=3';
-import { FONT } from './render.js?v=4';
+import { getGradientLine } from './draw.js?v=4';
+import { FONT } from './render.js?v=5';
 import { formatNumber } from './shapes.js?v=2';
 
 /** Points per millimetre. */
@@ -130,7 +130,7 @@ function drawFittedPicture(context, picture, width, height) {
 }
 
 /**
- * Draws a caption line centered on a canvas.
+ * Draws a caption line centered on a canvas, in its own font when it names one.
  * @param {CanvasRenderingContext2D} context - the canvas context.
  * @param {LayoutItem} item - the text item.
  * @param {number} pixelsPerUnit - pixels per module.
@@ -140,7 +140,7 @@ function drawFittedPicture(context, picture, width, height) {
  */
 function drawCenteredText(context, item, pixelsPerUnit, width, height) {
     context.fillStyle = item.fill;
-    context.font = `${item.weight} ${item.size * pixelsPerUnit}px ${FONT}`;
+    context.font = `${item.weight} ${item.size * pixelsPerUnit}px ${item.font || FONT}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(item.text, width / 2, height / 2);

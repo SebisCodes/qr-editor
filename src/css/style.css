@@ -969,8 +969,11 @@ html.translate :is(.header, .views, #work, dialog) { visibility: hidden; }
 .file-picture.qr-picture svg { width: 100%; height: 100%; max-height: 100%; }
 
 /* Export */
-#export .ex-size[hidden], #export .ex-batch[hidden] { display: none; }
-#export .ex-size { margin-bottom: 0; }
+#export .ex-size[hidden], #export .ex-batch[hidden], #export .ex-bill[hidden] { display: none; }
+#export .ex-size, #export .ex-bill { margin-bottom: 0; }
+/* The choices of the payment part: one select per row, all of one height, the text ending with "…" when it is longer. */
+#export .ex-bill select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+#export .ex-row.four.ex-bill { grid-template-columns: 1fr; }
 .ex-measure-info { grid-row: span 2; align-self: end; margin: 0 0 8px; font-size: 12px; }
 #export .field.off { opacity: .5; }
 .ex-batch { display: grid; gap: 8px; }

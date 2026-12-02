@@ -11,11 +11,12 @@ import { createRoundedRectPath, getPlacedPath, SYMBOLS } from './shapes.js?v=2';
 const DEFAULT_LOGO_PERCENT = 20;
 /** A whole in percent. */
 const PERCENT = 100;
-/** The Swiss QR bill: a 7 mm Swiss cross in the middle of a 46 mm code. */
+/** The Swiss QR bill: a 7 mm Swiss cross, its white border included, in the middle of a 46 mm code. */
 const SWISS_CROSS_MM = 7;
 const SWISS_CODE_MM = 46;
 const SWISS_LOGO = 'swiss';
-const SWISS_CROSS = { border: 0.12, arm: 0.6, armWidth: 3.2 };   // the white border and cross on the black square, as shares of its side
+/** The black square and the arms of the white cross in mm of the 7 mm logo (SIX measures). */
+const SWISS_CROSS = { black: 6, armLength: 3.89, armWidth: 1.17 };
 const SYMBOL_GRID = 24;                 // the grid of the built-in symbols
 const SYMBOL_SHARE = 0.8;               // a symbol fills this share of the logo square
 const SYMBOL_INSET = 0.1;
@@ -95,9 +96,9 @@ export function createLogoItems(frame, logoArea) {
 }
 
 /**
- * Returns the middle and size of the Swiss cross: 7 mm of the 46 mm of the code.
+ * Returns the middle and size of the Swiss cross: 7 mm of the 46 mm of the code, its white border included.
  * @param {LayoutFrame} frame - the frame of the layout.
- * @returns {{size: number, cx: number, cy: number}} the side of the black square and its center.
+ * @returns {{size: number, cx: number, cy: number}} the side of the whole logo and its center.
  */
 function getSwissCross(frame) {
     const { n, ox, oy } = frame;
@@ -115,17 +116,17 @@ function getSwissCrossBox(frame) {
 }
 
 /**
- * Returns the Swiss cross: a black square with a white border and a white cross.
+ * Returns the Swiss cross: a white square, the black square on it and a white cross.
  * @param {LayoutFrame} frame - the frame of the layout.
  * @returns {Array<LayoutItem>} border, square and cross.
  */
 function createSwissCrossItems(frame) {
     const { size, cx, cy } = getSwissCross(frame);
-    const border = size * SWISS_CROSS.border;
-    const armWidth = size * SWISS_CROSS.arm / SWISS_CROSS.armWidth, armLength = size * SWISS_CROSS.arm;
+    const unit = size / SWISS_CROSS_MM;
+    const black = SWISS_CROSS.black * unit, armWidth = SWISS_CROSS.armWidth * unit, armLength = SWISS_CROSS.armLength * unit;
     return [
-        { t: 'path', d: createRoundedRectPath(cx - size / 2 - border, cy - size / 2 - border, size + 2 * border, size + 2 * border, 0), fill: WHITE },
-        { t: 'path', d: createRoundedRectPath(cx - size / 2, cy - size / 2, size, size, 0), fill: BLACK },
+        { t: 'path', d: createRoundedRectPath(cx - size / 2, cy - size / 2, size, size, 0), fill: WHITE },
+        { t: 'path', d: createRoundedRectPath(cx - black / 2, cy - black / 2, black, black, 0), fill: BLACK },
         { t: 'path', d: [...createRoundedRectPath(cx - armWidth / 2, cy - armLength / 2, armWidth, armLength, 0), ...createRoundedRectPath(cx - armLength / 2, cy - armWidth / 2, armLength, armWidth, 0)], fill: WHITE },
     ];
 }

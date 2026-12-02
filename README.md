@@ -8,8 +8,9 @@ of the giit editors (https://editors.giit.ch/) and lives at https://qr.giit.ch/.
   a form
 - Design: colors, gradients, module and eye shapes, logo, caption, frame
 - Every code is read back to check that it scans
-- Export to SVG, PNG, JPEG, WebP, PDF and EPS; reading codes from pictures and the camera;
-  many codes from a table
+- Export to SVG, PNG, JPEG, WebP, PDF and EPS; for a Swiss QR bill the payment part with
+  receipt as PDF and SVG; the SVG of the code opened in the SVG Editor; reading codes from
+  pictures and the camera; many codes from a table
 - "My documents" kept in the browser; nothing is uploaded unless you set up a webhook
 - AI Assistant: any AI can deliver its result as a link; WebMCP tools for browser agents
 - Embedding in other websites (iframe, own window, viewer) with postMessage, a webhook and

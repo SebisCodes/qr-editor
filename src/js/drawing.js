@@ -5,8 +5,8 @@
    are measured with the canvas text metrics. */
 
 import { parseDoc } from './qrdoc.js?v=5';
-import { getContentType } from './payload.js?v=6';
-import { createQrCode, createLayout, getEffectiveDesign, FONT } from './render.js?v=4';
+import { getContentType } from './payload.js?v=7';
+import { createQrCode, createLayout, getEffectiveDesign, FONT } from './render.js?v=5';
 
 /** The font size the widths are measured at; they are scaled from it. */
 const MEASURE_SIZE = 100;
@@ -36,14 +36,15 @@ export function getTextWidth(text) {
 }
 
 /**
- * Returns the width of a caption in module units, for the layout.
+ * Returns the width of a caption in module units, for the layout (also of a line of a payment part, in mm).
  * @param {string} text - the caption text.
  * @param {number} size - the font size in module units.
  * @param {string} [family=FONT] - the font family.
+ * @param {number} [weight=700] - the font weight.
  * @returns {number} the width in the units of size.
  */
-export function getCaptionWidth(text, size, family = FONT) {
-    measureContext.font = `700 ${MEASURE_SIZE}px ${family}`;
+export function getCaptionWidth(text, size, family = FONT, weight = 700) {
+    measureContext.font = `${weight} ${MEASURE_SIZE}px ${family}`;
     return measureContext.measureText(text).width * size / MEASURE_SIZE;
 }
 

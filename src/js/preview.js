@@ -4,8 +4,8 @@
 
 import { state, ui } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
-import { TYPE_NAMES } from './payload.js?v=6';
-import { renderSvg } from './draw.js?v=3';
+import { TYPE_NAMES } from './payload.js?v=7';
+import { renderSvg } from './draw.js?v=4';
 
 /** The padding around the code on the stage, in pixels: at least, at most and as share of the width. */
 const PADDING_MIN = 16;

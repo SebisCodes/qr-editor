@@ -22,7 +22,7 @@
 
 import qrcodegen from '../vendor/qrcodegen/qrcodegen.js';
 import { createCaptionItems, getCaptionLayout } from './render-caption.js?v=2';
-import { createLogoItems, getLogoArea } from './render-logo.js?v=3';
+import { createLogoItems, getLogoArea } from './render-logo.js?v=4';
 import { createAlignmentItems, createFinderItems, createModuleItems, getAlignmentCenters } from './render-modules.js?v=2';
 import { createRoundedRectPath } from './shapes.js?v=2';
 
@@ -63,20 +63,24 @@ const TRANSPARENT = 'transparent';
 /**
  * One shape of a layout, in module units.
  * @typedef {Object} LayoutItem
- * @property {string} t - "path" (filled), "stroke" (a line), "image" (a picture) or "text".
+ * @property {string} t - "path" (filled), "stroke" (a line), "image" (a picture), "text" (a caption line) or
+ *   "label" (a line of text at its baseline, the payment part of a Swiss QR bill).
  * @property {Path} [d] - the path (path, stroke).
  * @property {(string|GradientFill)} [fill] - the color or gradient (path), the color (text).
  * @property {string} [rule] - "evenodd" for a path with holes.
  * @property {string} [color] - the color of a line.
+ * @property {string} [cap] - "butt" for a line with square ends and sharp corners, round when left out.
  * @property {number} [width] - the width of a line or picture.
- * @property {number} [x] - the left edge of a picture, the center of a text.
- * @property {number} [y] - the top edge of a picture, the middle of a text.
+ * @property {number} [x] - the left edge of a picture, the center of a text, where a label starts, is centered or ends (align).
+ * @property {number} [y] - the top edge of a picture, the middle of a text, the baseline of a label.
  * @property {number} [w] - the width of a picture.
  * @property {number} [h] - the height of a picture.
  * @property {string} [href] - the picture as data: address.
  * @property {number} [size] - the font size of a text.
  * @property {string} [text] - the text.
  * @property {number} [weight] - the font weight of a text.
+ * @property {string} [align] - "start", "middle" or "end": how a label sits at x.
+ * @property {string} [font] - the font family of a label.
  */
 
 /**

@@ -6,8 +6,8 @@ import { state, ui, NARROW_SCREEN, escapeHtml } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
 import { createWrap } from './wrap.js?v=5';
 import { highlight } from './highlight.js?v=3';
-import { updateHistoryUi } from './history.js?v=8';
-import { showPane } from './panes.js?v=8';
+import { updateHistoryUi } from './history.js?v=9';
+import { showPane } from './panes.js?v=9';
 import { buildMarksHtml, getProblemRangesByLine, getProblemRange } from './problem-marks.js?v=1';
 
 /** The height of one line of code, in pixels. */
@@ -87,32 +87,6 @@ export function getLineOfPosition(position) {
  */
 function getColumnOfPosition(position) {
     return position - (state.code.lastIndexOf('\n', position - 1) + 1);
-}
-
-/**
- * Returns where a line starts in the document.
- * @param {number} line - the 0-based line.
- * @returns {number} the offset of its first character (the end of the document past the last line).
- */
-function getLineStart(line) {
-    let position = 0;
-    for (let current = 0; current < line && position >= 0; current++) {
-        const lineBreak = state.code.indexOf('\n', position);
-        if (lineBreak < 0) return state.code.length;
-        position = lineBreak + 1;
-    }
-    return position;
-}
-
-/**
- * Returns where a line ends in the document.
- * @param {number} line - the 0-based line.
- * @returns {number} the offset of its line break, or the end of the document.
- */
-function getLineEnd(line) {
-    const start = getLineStart(line);
-    const lineBreak = state.code.indexOf('\n', start);
-    return lineBreak < 0 ? state.code.length : lineBreak;
 }
 
 /**
@@ -228,16 +202,6 @@ function showColumnInView(column) {
     const codeArea = ui.codeArea;
     const x = column * getCharWidth();
     if (x < codeArea.scrollLeft || x > codeArea.scrollLeft + codeArea.clientWidth - SCROLL_MARGIN_RIGHT) codeArea.scrollLeft = Math.max(0, x - SCROLL_MARGIN_LEFT);
-}
-
-/**
- * Selects a whole line in the code and scrolls to it; on a narrow screen the code pane is shown first.
- * @param {number} line - the 0-based line.
- * @returns {void}
- */
-export function showLine(line) {
-    if (NARROW_SCREEN.matches) showPane('code');
-    showInCode(getLineStart(line), true, getLineEnd(line));
 }
 
 /**

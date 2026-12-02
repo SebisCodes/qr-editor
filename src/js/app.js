@@ -18,34 +18,35 @@
      5. offer the test hook window.qrEditor.
    ========================================================================== */
 
-import { createI18n } from './i18n.js?v=27';
+import { createI18n } from './i18n.js?v=28';
 import { setTranslation, translate, getTranslationReady } from './translate.js?v=2';
-import { createPanel } from './panel.js?v=7';
-import { startExport } from './exportui.js?v=7';
-import { createScanner } from './scan.js?v=6';
+import { createPanel } from './panel.js?v=8';
+import { startExport } from './exportui.js?v=8';
+import { createScanner } from './scan.js?v=7';
 import { createAiStatus } from './aistatus.js?v=9';
 import { store } from './files.js?v=7';
-import { createSync } from './sync.js?v=26';
+import { createSync } from './sync.js?v=27';
 import './export-menu.js?v=6';
 import { state, ui, areas } from './state.js?v=3';
 import { showToast } from './toast.js?v=3';
-import { drawDocument, getCaptionWidth } from './drawing.js?v=4';
-import { updateDocument } from './analysis.js?v=8';
-import { renderBadge, startPreview } from './preview.js?v=4';
-import { startLineWrap, startCodeView, renderCode, syncScroll, showInCode } from './codeview.js?v=8';
-import { renderProblems, startProblems } from './problems.js?v=8';
-import { startTyping, setCode, addHistoryStep, editCode, undo, redo } from './history.js?v=8';
-import { watchOtherTabs, openStartDocument, showFileName, startDocuments } from './documents.js?v=8';
+import { drawDocument, getCaptionWidth } from './drawing.js?v=5';
+import { updateDocument } from './analysis.js?v=9';
+import { renderBadge, startPreview } from './preview.js?v=5';
+import { startLineWrap, startCodeView, renderCode, syncScroll, showInCode } from './codeview.js?v=9';
+import { renderProblems, startProblems } from './problems.js?v=9';
+import { startTyping, setCode, addHistoryStep, editCode, undo, redo } from './history.js?v=9';
+import { watchOtherTabs, openStartDocument, showFileName, startDocuments } from './documents.js?v=9';
 import { readSettings, updateStoredSettings } from './settings.js?v=3';
-import { receiveDocument, importExternalDocument } from './incoming.js?v=8';
-import { startStage } from './stage.js?v=8';
-import { startNewMenu, startHistoryButtons, startBarButtons } from './toolbar.js?v=8';
-import { startPictures, openFileChoice, readPictureCode, receiveScannedText } from './pictures.js?v=8';
-import { startLogoPicker } from './logo.js?v=8';
-import { startKeyboard } from './keyboard.js?v=8';
-import { startPanes, updateSplit } from './panes.js?v=8';
-import { getPanelActions } from './panel-actions.js?v=8';
-import { createAiAssistant, createAgentTools } from './assistants.js?v=8';
+import { receiveDocument, importExternalDocument } from './incoming.js?v=9';
+import { startStage } from './stage.js?v=9';
+import { startNewMenu, startHistoryButtons, startBarButtons } from './toolbar.js?v=9';
+import { startPictures, openFileChoice, readPictureCode, receiveScannedText } from './pictures.js?v=9';
+import { startLogoPicker } from './logo.js?v=9';
+import { startKeyboard } from './keyboard.js?v=9';
+import { startPanes, updateSplit } from './panes.js?v=9';
+import { startSidePanel } from './side-panel.js?v=1';
+import { getPanelActions } from './panel-actions.js?v=9';
+import { createAiAssistant, createAgentTools } from './assistants.js?v=9';
 
 startEditor();
 
@@ -81,6 +82,7 @@ function startAreas() {
     startLogoPicker();
     startKeyboard();
     startPanes();
+    startSidePanel({ prefix: 'qreditor' });
     startBarButtons();
     areas.panel = createPanel(getPanelActions());
     areas.exporter = startExport({ getState: () => state, drawDocument, getCaptionWidth, showToast, translate });

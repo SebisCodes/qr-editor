@@ -12,8 +12,8 @@
  *   3. the check of the type adds its problems in the order of the form.
  */
 
-import { parseContent } from './payload.js?v=6';
-import { addEpcProblems, addSwissProblems } from './payload-check-payment.js?v=3';
+import { parseContent } from './payload.js?v=7';
+import { addEpcProblems, addSwissProblems } from './payload-check-payment.js?v=4';
 import { addContactProblems, addEventProblems, addCryptoProblems } from './payload-check-cards.js?v=1';
 import { convertFromUriValue } from './payload-text.js?v=2';
 import { findPartRange, findMatchRange, getSchemeRange, getTrimmedRange } from './payload-place.js?v=1';

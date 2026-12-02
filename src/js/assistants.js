@@ -10,10 +10,10 @@ import { TEMPLATES } from './samples.js?v=3';
 import { createAi } from './ai.js?v=7';
 import { createWebMcp, formatProblemLine } from './mcp.js?v=4';
 import { setKey, setContent, KEYS } from './qrdoc.js?v=5';
-import { TYPE_NAMES } from './payload.js?v=6';
-import { editCode, undo } from './history.js?v=8';
-import { openDocument, createDocument } from './documents.js?v=8';
-import { receiveDocument } from './incoming.js?v=8';
+import { TYPE_NAMES } from './payload.js?v=7';
+import { editCode, undo } from './history.js?v=9';
+import { openDocument, createDocument } from './documents.js?v=9';
+import { receiveDocument } from './incoming.js?v=9';
 
 /** Documents longer than this are sent to an AI with their pictures shortened. */
 const MAX_FULL_DOCUMENT = 60000;

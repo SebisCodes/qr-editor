@@ -4,11 +4,11 @@
    becomes an SVG or PNG in a ZIP (named from a chosen column) or a page of one
    PDF; rows whose content does not fit are left out and listed. */
 
-import { renderSvg } from './draw.js?v=3';
-import { convertToPdf, convertToImage } from './export.js?v=4';
+import { renderSvg } from './draw.js?v=4';
+import { convertToPdf, convertToImage } from './export.js?v=5';
 import { createZip } from './zip.js?v=4';
 import { saveFile, getSafeFileName } from './util.js?v=3';
-import { MIME, getFileName, getPixelWidth, getWidthMm, getSvgSize } from './export-settings.js?v=2';
+import { MIME, getFileName, getPixelWidth, getWidthMm, getSvgSize } from './export-settings.js?v=3';
 
 /** At most this many rows at once. */
 const MAX_ROWS = 5000;

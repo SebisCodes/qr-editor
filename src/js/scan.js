@@ -10,7 +10,7 @@
  */
 
 import { openDialog } from './dialogs.js?v=5';
-import { readPixels } from './check.js?v=4';
+import { readPixels } from './check.js?v=5';
 
 const DIALOG_ID = 'scan';
 const VIDEO_ID = 'scan-video';

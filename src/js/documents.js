@@ -13,11 +13,11 @@ import { translate } from './translate.js?v=2';
 import { showToast } from './toast.js?v=3';
 import { store, createFiles } from './files.js?v=7';
 import { START, TEMPLATES } from './samples.js?v=3';
-import { renderSvg } from './draw.js?v=3';
-import { drawDocument } from './drawing.js?v=4';
-import { renderPreview } from './preview.js?v=4';
-import { setCode, addHistoryStep, updateHistoryUi } from './history.js?v=8';
-import { openFileChoice } from './pictures.js?v=8';
+import { renderSvg } from './draw.js?v=4';
+import { drawDocument } from './drawing.js?v=5';
+import { renderPreview } from './preview.js?v=5';
+import { setCode, addHistoryStep, updateHistoryUi } from './history.js?v=9';
+import { openFileChoice } from './pictures.js?v=9';
 
 /** The pause after typing before the document is stored, in milliseconds. */
 const SAVE_DELAY_MS = 400;

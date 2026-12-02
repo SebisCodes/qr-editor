@@ -28,7 +28,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
-<link rel="stylesheet" href="/css/style.css?v=12">
+<link rel="stylesheet" href="/css/style.css?v=13">
 <script src="/js/lang-menu.js?v=1" defer></script>
 <script src="/js/theme.js?v=7" data-editor-page></script>
 <script type="application/ld+json"><?= get_json_ld('jsonld') ?></script>
@@ -174,12 +174,28 @@
                     <optgroup label="Many codes">
                         <option value="batch">Many codes from a table</option>
                     </optgroup>
+                    <optgroup label="Swiss QR bill" id="ex-bill-group">
+                        <option value="bill-pdf">Payment part with receipt (PDF)</option>
+                        <option value="bill-svg">Payment part with receipt (SVG)</option>
+                    </optgroup>
+                    <optgroup label="Other editors" id="ex-other-editors"></optgroup>
                 </select>
             </label>
         </div>
         <div class="ex-row ex-size only-picture">
             <label class="field"><span>Width in pixels</span><input id="ex-px" type="number" min="64" max="8192" step="1" value="1024" inputmode="numeric"></label>
             <label class="field"><span>Resolution (dpi)</span><input id="ex-dpi" type="number" min="72" max="1200" step="1" value="300" inputmode="numeric"></label>
+        </div>
+        <div class="ex-row four ex-bill only-bill">
+            <label class="field"><span>Page</span>
+                <select id="ex-bill-page"><option value="alone">Payment part alone (210 × 105 mm)</option><option value="a4">At the bottom of an A4 page</option></select>
+            </label>
+            <label class="field"><span>Language of the bill</span>
+                <select id="ex-bill-language" data-no-i18n><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option></select>
+            </label>
+            <label class="field"><span>Cut lines</span>
+                <select id="ex-bill-lines"><option value="scissors">Lines with scissors</option><option value="note">Lines with "Separate before paying in"</option><option value="none">No lines (perforated paper)</option></select>
+            </label>
         </div>
         <div class="ex-row ex-size only-measure">
             <label class="field"><span>Width in mm</span><input id="ex-mm" type="number" min="5" max="2000" step="0.5" value="50" inputmode="decimal"></label>
@@ -329,6 +345,6 @@ addEventListener('message', e =&gt; {
 
 <?php include __DIR__ . '/footer.php'; ?>
 
-<script type="module" src="/js/app.js?v=24"></script>
+<script type="module" src="/js/app.js?v=25"></script>
 </body>
 </html>

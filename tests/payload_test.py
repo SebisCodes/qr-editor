@@ -44,12 +44,12 @@ with sync_playwright() as pw:
     page.goto(URL)
     page.wait_for_timeout(500)
     page.evaluate("""async () => {
-        window.P = await import('/js/payload.js?v=5');
-        window.PC = await import('/js/payload-check.js?v=2');
+        window.P = await import('/js/payload.js?v=7');
+        window.PC = await import('/js/payload-check.js?v=4');
         window.B = await import('/js/payload-bank.js?v=2');
-        window.D = await import('/js/qrdoc.js?v=4');
-        window.R = await import('/js/render.js?v=4');
-        window.C = await import('/js/check.js?v=4');
+        window.D = await import('/js/qrdoc.js?v=5');
+        window.R = await import('/js/render.js?v=5');
+        window.C = await import('/js/check.js?v=5');
     }""")
 
     def run_script(script, argument=None):

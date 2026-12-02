@@ -5,12 +5,12 @@
 
 import { state, ui, areas, NARROW_SCREEN, getElements } from './state.js?v=3';
 import { translate } from './translate.js?v=2';
-import { VIEWER } from './sync.js?v=26';
+import { VIEWER } from './sync.js?v=27';
 import { setKey } from './qrdoc.js?v=5';
-import { getTextWidth } from './drawing.js?v=4';
-import { editCode } from './history.js?v=8';
-import { showInCode } from './codeview.js?v=8';
-import { showPane } from './panes.js?v=8';
+import { getTextWidth } from './drawing.js?v=5';
+import { editCode } from './history.js?v=9';
+import { showInCode } from './codeview.js?v=9';
+import { showPane } from './panes.js?v=9';
 
 /** The font size of the caption field when the caption's own size is unknown, in pixels. */
 const DEFAULT_FONT_SIZE = 16;

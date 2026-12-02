@@ -27,7 +27,7 @@ FAKE_MCP = "window.tools = []; document.modelContext = { registerTool(t) { windo
 
 
 def show_side_panel(page, is_open):
-    """Opens or closes the side panel's column (it is closed at the start).
+    """Opens or closes the side panel's column (closed on the first visit, then the remembered choice).
 
     Args:
         page (Page): the editor's page.
@@ -214,6 +214,19 @@ with sync_playwright() as pw:
     page.locator('#code-error .pr-row').filter(has_text='ecc: X').first.click()
     page.wait_for_timeout(200)
     check_that(page.evaluate("(t => t.value.slice(t.selectionStart, t.selectionEnd))(document.querySelector('#code'))") == 'X', 'a click on the problem selects the value in the code')
+    show_side_panel(page, True)
+    page.click('[data-itab=check]')
+    page.wait_for_timeout(300)
+    page.evaluate("document.querySelector('#code').setSelectionRange(0, 0)")
+    page.locator('#side-panel .pr-button').filter(has_text='ecc: X').first.click()
+    page.wait_for_timeout(200)
+    check_that(page.evaluate("(t => t.value.slice(t.selectionStart, t.selectionEnd))(document.querySelector('#code'))") == 'X', 'a click on the problem in the Check tab selects the same exact range')
+    page.evaluate("document.querySelector('#code').setSelectionRange(0, 0)")
+    page.locator('#side-panel .pr-button').filter(has_text='foo').first.focus()
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(200)
+    check_that(page.evaluate("(t => t.value.slice(t.selectionStart, t.selectionEnd))(document.querySelector('#code'))") == 'foo', 'Enter on a problem in the Check tab selects its range (the unknown key)')
+    show_side_panel(page, False)
 
     # --- Design tab writes its own line, one undo step ---
     set_code(page, 'color: #1d2b53\n---\nhttps://example.com\n')

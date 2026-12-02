@@ -4,7 +4,7 @@
  * (importImages). Gradients run across the code (getGradientLine).
  */
 
-import { FONT } from './render.js?v=4';
+import { FONT } from './render.js?v=5';
 import { formatNumber, formatPathData } from './shapes.js?v=2';
 
 const SVG_SCALE = 10;                   // the default SVG size in pixels per module
@@ -55,10 +55,24 @@ function renderSvgItem(item, gradientIds) {
         const paint = typeof item.fill === 'string' ? item.fill : `url(#${gradientIds.get(item)})`;
         return `<path d="${formatPathData(item.d)}" fill="${paint}"${item.rule ? ` fill-rule="${item.rule}"` : ''}/>`;
     }
-    if (item.t === 'stroke') return `<path d="${formatPathData(item.d)}" fill="none" stroke="${item.color}" stroke-width="${formatNumber(item.width)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (item.t === 'stroke') {
+        const ends = item.cap === 'butt' ? 'stroke-linecap="butt" stroke-linejoin="miter"' : 'stroke-linecap="round" stroke-linejoin="round"';
+        return `<path d="${formatPathData(item.d)}" fill="none" stroke="${item.color}" stroke-width="${formatNumber(item.width)}" ${ends}/>`;
+    }
     if (item.t === 'image') return `<image x="${formatNumber(item.x)}" y="${formatNumber(item.y)}" width="${formatNumber(item.w)}" height="${formatNumber(item.h)}" href="${escapeXml(item.href.replace(/\s+/g, ''))}" preserveAspectRatio="xMidYMid meet"/>`;
     if (item.t === 'text') return `<text x="${formatNumber(item.x)}" y="${formatNumber(item.y)}" font-family='${FONT}' font-size="${formatNumber(item.size)}" font-weight="${item.weight}" fill="${item.fill}" text-anchor="middle" dominant-baseline="central">${escapeXml(item.text)}</text>`;
+    if (item.t === 'label') return renderSvgLabel(item);
     return '';
+}
+
+/**
+ * Writes a line of text at its baseline as SVG element.
+ * @param {LayoutItem} item - the label item: x, y (the baseline), size, weight, align, font, fill, text.
+ * @returns {string} the text element.
+ */
+function renderSvgLabel(item) {
+    const anchor = item.align === 'end' || item.align === 'middle' ? ` text-anchor="${item.align}"` : '';
+    return `<text x="${formatNumber(item.x)}" y="${formatNumber(item.y)}" font-family='${item.font}' font-size="${formatNumber(item.size)}" font-weight="${item.weight}" fill="${item.fill}"${anchor}>${escapeXml(item.text)}</text>`;
 }
 
 /**
@@ -128,11 +142,17 @@ function drawCanvasItem(context, item, images) {
     } else if (item.t === 'stroke') {
         context.strokeStyle = item.color;
         context.lineWidth = item.width;
-        context.lineCap = 'round';
-        context.lineJoin = 'round';
+        context.lineCap = item.cap === 'butt' ? 'butt' : 'round';
+        context.lineJoin = item.cap === 'butt' ? 'miter' : 'round';
         context.stroke(new Path2D(formatPathData(item.d)));
     } else if (item.t === 'image') drawCanvasPicture(context, item, images.get(item.href));
-    else if (item.t === 'text') {
+    else if (item.t === 'label') {
+        context.fillStyle = item.fill;
+        context.font = `${item.weight} ${item.size}px ${item.font}`;
+        context.textAlign = item.align === 'middle' ? 'center' : item.align || 'start';
+        context.textBaseline = 'alphabetic';
+        context.fillText(item.text, item.x, item.y);
+    } else if (item.t === 'text') {
         context.fillStyle = item.fill;
         context.font = `${item.weight} ${item.size}px ${FONT}`;
         context.textAlign = 'center';

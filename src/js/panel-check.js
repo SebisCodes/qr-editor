@@ -1,10 +1,11 @@
 /* The Check tab of the side panel: the scan check in its three conditions, the
    data of the code, the contrast of each color against the background, the print
    size (smallest size for a scanning distance, module size for a printed width)
-   and every problem; a click on a problem selects its line in the code. */
+   and every problem; a click on a problem selects its exact range in the code, as
+   the problem list above the code does. */
 
-import { RECOVERY } from './render.js?v=4';
-import { getContrast } from './check.js?v=4';
+import { RECOVERY } from './render.js?v=5';
+import { getContrast } from './check.js?v=5';
 import { escapeAttribute } from './panel-html.js?v=2';
 
 /** The contrast that scans reliably, and the least that scans at all. */
@@ -35,14 +36,14 @@ let actions = null;
 /**
  * Sets up the Check tab.
  * @param {HTMLElement} tabBody - the body of the tab.
- * @param {Object} panelActions - the panel's functions (getState, savePrint, showLine).
+ * @param {Object} panelActions - the panel's functions (getState, savePrint, showProblem).
  * @returns {void}
  */
 export function startCheckTab(tabBody, panelActions) {
     body = tabBody;
     actions = panelActions;
     body.addEventListener('input', updatePrintSize);
-    body.addEventListener('click', showProblemLine);
+    body.addEventListener('click', showProblemRange);
 }
 
 /**
@@ -140,13 +141,13 @@ function renderPrintSection(state) {
 }
 
 /**
- * Returns every problem as a button that selects its line.
+ * Returns every problem as a button that selects its range.
  * @param {import('./state.js').Problem[]} problems - the problems.
  * @returns {string} its HTML.
  */
 function renderProblemSection(problems) {
     let html = '<h3>Problems</h3>';
-    html += problems.length ? `<ul class="pr-list">${problems.map(problem => `<li class="${problem.kind === 'error' ? 'err' : problem.kind === 'info' ? 'info' : 'warn'}"><button type="button" class="pr-button" data-line="${problem.line}"><span class="kind">${problem.kind === 'error' ? '✕' : problem.kind === 'info' ? 'i' : '!'}</span><span>${escapeAttribute(problem.msg)}</span></button></li>`).join('')}</ul>` : '<p class="muted">No problems.</p>';
+    html += problems.length ? `<ul class="pr-list">${problems.map((problem, index) => `<li class="${problem.kind === 'error' ? 'err' : problem.kind === 'info' ? 'info' : 'warn'}"><button type="button" class="pr-button" data-problem="${index}"><span class="kind">${problem.kind === 'error' ? '✕' : problem.kind === 'info' ? 'i' : '!'}</span><span>${escapeAttribute(problem.msg)}</span></button></li>`).join('')}</ul>` : '<p class="muted">No problems.</p>';
     return html;
 }
 
@@ -180,11 +181,13 @@ function updatePrintSize(event) {
 }
 
 /**
- * Selects the line of a clicked problem in the code (not while text in the tab is being selected).
+ * Selects the exact range of a clicked problem in the code (not while text in the tab is being
+ * selected).
  * @param {MouseEvent} event - the click in the tab.
  * @returns {void}
  */
-function showProblemLine(event) {
-    const button = event.target.closest('[data-line]');
-    if (button && !String(getSelection())) actions.showLine(+button.dataset.line);
+function showProblemRange(event) {
+    const button = event.target.closest('[data-problem]');
+    const problem = button && actions.getState().problems[+button.dataset.problem];
+    if (problem && !String(getSelection())) actions.showProblem(problem);
 }
